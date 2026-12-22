@@ -64,7 +64,7 @@ const baskerville: ScreenTheme = {
   label: "Baskerville",
   pageClass: "font-baskerville text-[#1a1a1a] leading-[1.45]",
   headerClass: "text-center mb-[19px]",
-  nameClass: "text-[35px] font-normal tracking-[0.5px] leading-none mb-[8px]",
+  nameClass: "text-[35px] font-normal tracking-[0.5px] leading-[1.24] mb-[11px]",
   contactRowClass: "text-[12px] italic text-[#4a4843] flex flex-wrap justify-center gap-x-1",
   contactSeparator: " · ",
   sectionClass: "mb-[16px]",

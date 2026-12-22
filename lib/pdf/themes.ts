@@ -318,8 +318,10 @@ export const BASKERVILLE: PdfTheme = {
     fontWeight: 400,
     letterSpacing: 0.4,
     color: INK,
-    lineHeight: 1,
-    marginBottom: 6,
+    // Libre Baskerville's ascent+descent is 1.24em; lineHeight 1 crops the
+    // descender space and pushes the name onto the contact line.
+    lineHeight: 1.24,
+    marginBottom: 8,
   },
   contactRowStyle: {
     flexDirection: "row",
