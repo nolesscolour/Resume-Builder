@@ -28,6 +28,16 @@ const libreCaslon = localFont({
   ],
   variable: "--font-caslon",
 });
+const libreBaskerville = localFont({
+  src: [
+    { path: "../public/fonts/LibreBaskerville-Regular.ttf", weight: "400", style: "normal" },
+    { path: "../public/fonts/LibreBaskerville-Italic.ttf", weight: "400", style: "italic" },
+    { path: "../public/fonts/LibreBaskerville-SemiBold.ttf", weight: "600", style: "normal" },
+    { path: "../public/fonts/LibreBaskerville-Bold.ttf", weight: "700", style: "normal" },
+    { path: "../public/fonts/LibreBaskerville-BoldItalic.ttf", weight: "700", style: "italic" },
+  ],
+  variable: "--font-baskerville-src",
+});
 const inter = localFont({
   src: [
     { path: "../public/fonts/Inter-Regular.ttf", weight: "400", style: "normal" },
@@ -52,7 +62,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${instrumentSerif.variable} ${geistSans.variable} ${geistMono.variable} ${sourceSerif.variable} ${libreCaslon.variable} ${inter.variable} h-full antialiased`}
+      className={`${instrumentSerif.variable} ${geistSans.variable} ${geistMono.variable} ${sourceSerif.variable} ${libreCaslon.variable} ${libreBaskerville.variable} ${inter.variable} h-full antialiased`}
     >
       <body className="min-h-full font-sans bg-ivory text-ink">{children}</body>
     </html>

@@ -16,6 +16,7 @@
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
   --font-doc: var(--font-doc);
+  --font-baskerville: var(--font-baskerville-src), "Libre Baskerville", Baskerville, Georgia, serif;
 
   --radius-sm: 3px;
   --radius-md: 4px;

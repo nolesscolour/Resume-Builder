@@ -57,10 +57,34 @@ const dense: ScreenTheme = {
   itemDateClass: "text-[10px] text-neutral-700 tabular-nums whitespace-nowrap",
 };
 
+// Baskerville: sized in px = PDF pt x 1.333 (96dpi preview page), so this
+// theme's preview matches its PDF. Keep in sync with BASKERVILLE in lib/pdf/themes.ts.
+const baskerville: ScreenTheme = {
+  id: "baskerville",
+  label: "Baskerville",
+  pageClass: "font-baskerville text-[#1a1a1a] leading-[1.45]",
+  headerClass: "text-center mb-[19px]",
+  nameClass: "text-[35px] font-normal tracking-[0.5px] leading-none mb-[8px]",
+  contactRowClass: "text-[12px] italic text-[#4a4843] flex flex-wrap justify-center gap-x-1",
+  contactSeparator: " · ",
+  sectionClass: "mb-[16px]",
+  sectionTitleClass:
+    "text-[11.3px] font-semibold uppercase tracking-[3.2px] text-center border-b-[0.67px] border-[#1a1a1a] pb-[4px] mb-[8px]",
+  bodyClass: "text-[13.3px] leading-[1.45]",
+  mutedClass: "text-[12.7px] text-[#4a4843]",
+  bulletListClass: "list-disc ml-[29px] text-[13.3px] leading-[1.45] mt-[2px]",
+  bulletItemClass: "",
+  itemHeaderClass: "flex justify-between items-baseline gap-3",
+  itemTitleClass: "text-[14px] font-bold",
+  itemSubtitleClass: "text-[13.3px] italic text-[#4a4843]",
+  itemDateClass: "text-[12.7px] italic text-[#4a4843] tabular-nums whitespace-nowrap",
+};
+
 export const screenThemes: Record<ThemeId, ScreenTheme> = {
   harvard,
   faang,
   dense,
+  baskerville,
 };
 
 export function getScreenTheme(id: ThemeId): ScreenTheme {

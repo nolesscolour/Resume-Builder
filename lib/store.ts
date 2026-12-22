@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { cvSchema, CVData, Section } from "./schema";
 
 const STORAGE_KEY = "cv-builder-data";
+const BACKUP_KEY_PREFIX = "cv-builder-backup-";
 
 function makeDefaultSections(): Section[] {
   return [
@@ -39,11 +40,26 @@ function loadFromStorage(): CVData {
     const parsed = JSON.parse(raw);
     const result = cvSchema.safeParse(parsed);
     if (result.success) return result.data;
-    console.warn("Stored CV failed validation, resetting", result.error);
-    localStorage.removeItem(STORAGE_KEY);
+    // Never delete user data. Keep the unreadable copy under a backup key
+    // so it survives the next autosave, then start fresh.
+    console.warn("Stored CV failed validation, backed up and starting fresh", result.error);
+    backupRaw(raw);
     return makeDefaultCV();
-  } catch {
+  } catch (err) {
+    console.warn("Stored CV could not be read, backed up and starting fresh", err);
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) backupRaw(raw);
+    } catch {}
     return makeDefaultCV();
+  }
+}
+
+function backupRaw(raw: string) {
+  try {
+    localStorage.setItem(`${BACKUP_KEY_PREFIX}${Date.now()}`, raw);
+  } catch (err) {
+    console.error("Failed to back up stored CV", err);
   }
 }
 

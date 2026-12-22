@@ -17,7 +17,9 @@ const optionalUrl = z.string().trim().default("");
 // ============================================================
 
 export const personalInfoSchema = z.object({
-  fullName: z.string().trim().min(1, "Name is required").default(""),
+  // Name is required to EXPORT (see canExport), not to SAVE. Requiring it here
+  // made every saved draft without a name fail validation on reload.
+  fullName: z.string().trim().default(""),
   email: optionalEmail,
   phone: z.string().trim().default(""),
   location: z.string().trim().default(""),
@@ -132,7 +134,7 @@ export const sectionSchema = z.discriminatedUnion("type", [
 // THEME
 // ============================================================
 
-export const THEMES = ["harvard", "faang", "dense"] as const;
+export const THEMES = ["harvard", "faang", "dense", "baskerville"] as const;
 export type ThemeId = (typeof THEMES)[number];
 
 export const themeSchema = z.enum(THEMES).default("harvard");

@@ -5,6 +5,7 @@ import * as Tabs from "@radix-ui/react-tabs";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Download, Eye, X } from "lucide-react";
 import { useCVForm } from "@/lib/store";
+import { THEMES, type ThemeId } from "@/lib/schema";
 import { getScreenTheme } from "@/lib/renderers/screen/themes";
 import { summaryEntry } from "@/lib/sections/summary";
 import { PersonalInfoForm, PersonalInfoScreen } from "@/lib/sections/personal-info";
@@ -30,8 +31,8 @@ function dotClass(state: TabState): string {
 }
 
 type ThemeSwitcherProps = {
-  current: "harvard" | "faang" | "dense";
-  onSelect: (t: "harvard" | "faang" | "dense") => void;
+  current: ThemeId;
+  onSelect: (t: ThemeId) => void;
 };
 
 function ThemeSwitcher({ current, onSelect }: ThemeSwitcherProps) {
@@ -40,7 +41,7 @@ function ThemeSwitcher({ current, onSelect }: ThemeSwitcherProps) {
       <span className="font-mono text-[10.5px] tracking-wider uppercase text-ink-mid mr-1">
         Theme
       </span>
-      {(["harvard", "faang", "dense"] as const).map((t) => (
+      {THEMES.map((t) => (
         <button
           key={t}
           type="button"
@@ -109,7 +110,7 @@ export default function CVBuilderPage() {
   const tabStatuses = getTabStatuses(data);
   const exportState = canExport(data);
 
-  const setTheme = (t: "harvard" | "faang" | "dense") =>
+  const setTheme = (t: ThemeId) =>
     form.setValue("theme", t, { shouldDirty: true });
 
   const PreviewDocument = (

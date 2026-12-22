@@ -1,4 +1,5 @@
 import { Font, type Styles } from "@react-pdf/renderer";
+import type { ThemeId } from "@/lib/schema";
 
 type Style = Styles[string];
 
@@ -50,7 +51,18 @@ Font.register({
   ],
 });
 
-export type PdfThemeId = "harvard" | "faang" | "dense";
+Font.register({
+  family: "LibreBaskerville",
+  fonts: [
+    { src: "/fonts/LibreBaskerville-Regular.ttf", fontWeight: 400 },
+    { src: "/fonts/LibreBaskerville-Italic.ttf", fontWeight: 400, fontStyle: "italic" },
+    { src: "/fonts/LibreBaskerville-SemiBold.ttf", fontWeight: 600 },
+    { src: "/fonts/LibreBaskerville-Bold.ttf", fontWeight: 700 },
+    { src: "/fonts/LibreBaskerville-BoldItalic.ttf", fontWeight: 700, fontStyle: "italic" },
+  ],
+});
+
+export type PdfThemeId = ThemeId;
 
 export type PdfTheme = {
   id: PdfThemeId;
@@ -280,10 +292,79 @@ export const DENSE: PdfTheme = {
   mutedStyle: { fontSize: 8.5, color: INK_MID },
 };
 
+// Editorial classic: centred name in regular weight, italic contact line,
+// centred spaced section titles over a hairline, italic dates.
+export const BASKERVILLE: PdfTheme = {
+  id: "baskerville",
+  label: "Baskerville",
+  pageStyle: {
+    backgroundColor: "#ffffff",
+    paddingTop: PAGE_PADDING_NORMAL,
+    paddingBottom: PAGE_PADDING_NORMAL,
+    paddingHorizontal: PAGE_PADDING_NORMAL,
+    fontFamily: "LibreBaskerville",
+    fontSize: 10,
+    color: INK,
+    lineHeight: 1.45,
+  },
+  headerStyle: {
+    flexDirection: "column",
+    alignItems: "center",
+    marginBottom: 14,
+  },
+  nameStyle: {
+    fontFamily: "LibreBaskerville",
+    fontSize: 26,
+    fontWeight: 400,
+    letterSpacing: 0.4,
+    color: INK,
+    lineHeight: 1,
+    marginBottom: 6,
+  },
+  contactRowStyle: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "center",
+    textAlign: "center",
+    fontSize: 9,
+    fontStyle: "italic",
+  },
+  contactItemStyle: { color: INK_SOFT },
+  contactSeparator: "  ·  ",
+  sectionStyle: { marginBottom: 12 },
+  sectionTitleStyle: {
+    fontFamily: "LibreBaskerville",
+    fontSize: 8.5,
+    fontWeight: 600,
+    textTransform: "uppercase",
+    letterSpacing: 2.4,
+    textAlign: "center",
+    borderBottomWidth: 0.5,
+    borderBottomColor: INK,
+    paddingBottom: 3,
+    marginBottom: 6,
+  },
+  itemHeaderStyle: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "baseline",
+  },
+  itemTitleStyle: { fontWeight: 700, fontSize: 10.5 },
+  itemDateStyle: { fontSize: 9.5, fontStyle: "italic", color: INK_SOFT },
+  itemSubtitleStyle: { fontSize: 10, fontStyle: "italic", color: INK_SOFT, marginBottom: 1 },
+  bulletListStyle: { marginTop: 2, marginLeft: 12 },
+  bulletItemStyle: { flexDirection: "row", marginBottom: 1 },
+  bulletDotStyle: { width: 10, fontSize: 10 },
+  bulletTextStyle: { flex: 1, fontSize: 10 },
+  bodyStyle: { fontSize: 10 },
+  mutedStyle: { fontSize: 9.5, color: INK_SOFT },
+};
+
 export const PDF_THEMES: Record<PdfThemeId, PdfTheme> = {
   harvard: HARVARD,
   faang: FAANG,
   dense: DENSE,
+  baskerville: BASKERVILLE,
 };
 
 export function getPdfTheme(id: PdfThemeId): PdfTheme {
