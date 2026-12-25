@@ -11,11 +11,25 @@ import { PersonalInfoForm } from "@/lib/sections/personal-info";
 import { experienceEntry } from "@/lib/sections/experience";
 import { educationEntry } from "@/lib/sections/education";
 import { skillsEntry } from "@/lib/sections/skills";
+import { projectsEntry } from "@/lib/sections/projects";
+import { certificationsEntry } from "@/lib/sections/certifications";
+import { BackupDialog } from "@/lib/backup-dialog";
 import { getTabStatuses, canExport, type TabId, type TabState } from "@/lib/sections/completion";
 import { exportCVAsPdf } from "@/lib/pdf/export";
 import { getPdfTheme, PAPER_SIZES } from "@/lib/pdf/themes";
 import { PdfPreview } from "@/lib/pdf/preview";
 import { TipsModalTrigger } from "@/lib/tips/tips-modal";
+
+// Form tabs after Personal, in the same order as the PDF.
+const SECTION_ENTRIES = {
+  summary: summaryEntry,
+  experience: experienceEntry,
+  projects: projectsEntry,
+  education: educationEntry,
+  skills: skillsEntry,
+  certifications: certificationsEntry,
+} as const;
+const SECTION_TABS = Object.keys(SECTION_ENTRIES) as Array<keyof typeof SECTION_ENTRIES>;
 
 function lineColor(state: TabState): string {
   if (state === "complete") return "bg-emerald-600";
@@ -60,7 +74,8 @@ function ThemeSwitcher({ current, onSelect }: ThemeSwitcherProps) {
 }
 
 export default function CVBuilderPage() {
-  const { form, isMounted, resetForm } = useCVForm();
+  const { form, isMounted, resetForm, restore } = useCVForm();
+  const [backupOpen, setBackupOpen] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<TabId>("personal");
@@ -75,35 +90,6 @@ export default function CVBuilderPage() {
   const previewLabel = `${themeLabel} · ${PAPER_SIZES[paperSize].label}${
     pageCount > 0 ? ` · ${pageCount} ${pageCount === 1 ? "page" : "pages"}` : ""
   }`;
-
-  const summarySectionIndex = data.sections.findIndex((s) => s.type === "summary");
-  const summarySection =
-    summarySectionIndex >= 0 && data.sections[summarySectionIndex].type === "summary"
-      ? data.sections[summarySectionIndex]
-      : null;
-
-  const experienceSectionIndex = data.sections.findIndex((s) => s.type === "experience");
-  const experienceSection =
-    experienceSectionIndex >= 0 && data.sections[experienceSectionIndex].type === "experience"
-      ? data.sections[experienceSectionIndex]
-      : null;
-
-  const educationSectionIndex = data.sections.findIndex((s) => s.type === "education");
-  const educationSection =
-    educationSectionIndex >= 0 && data.sections[educationSectionIndex].type === "education"
-      ? data.sections[educationSectionIndex]
-      : null;
-
-  const skillsSectionIndex = data.sections.findIndex((s) => s.type === "skills");
-  const skillsSection =
-    skillsSectionIndex >= 0 && data.sections[skillsSectionIndex].type === "skills"
-      ? data.sections[skillsSectionIndex]
-      : null;
-
-  const SummaryForm = summaryEntry.formComponent;
-  const ExperienceForm = experienceEntry.formComponent;
-  const EducationForm = educationEntry.formComponent;
-  const SkillsForm = skillsEntry.formComponent;
 
   const tabStatuses = getTabStatuses(data);
   const exportState = canExport(data);
@@ -238,26 +224,15 @@ export default function CVBuilderPage() {
               <Tabs.Content value="personal" className="outline-none">
                 <PersonalInfoForm form={form} />
               </Tabs.Content>
-              <Tabs.Content value="summary" className="outline-none">
-                {summarySection && summarySectionIndex >= 0 && (
-                  <SummaryForm form={form} sectionIndex={summarySectionIndex} />
-                )}
-              </Tabs.Content>
-              <Tabs.Content value="experience" className="outline-none">
-                {experienceSection && experienceSectionIndex >= 0 && (
-                  <ExperienceForm form={form} sectionIndex={experienceSectionIndex} />
-                )}
-              </Tabs.Content>
-              <Tabs.Content value="education" className="outline-none">
-                {educationSection && educationSectionIndex >= 0 && (
-                  <EducationForm form={form} sectionIndex={educationSectionIndex} />
-                )}
-              </Tabs.Content>
-              <Tabs.Content value="skills" className="outline-none">
-                {skillsSection && skillsSectionIndex >= 0 && (
-                  <SkillsForm form={form} sectionIndex={skillsSectionIndex} />
-                )}
-              </Tabs.Content>
+              {SECTION_TABS.map((type) => {
+                const index = data.sections.findIndex((x) => x.type === type);
+                const SectionForm = SECTION_ENTRIES[type].formComponent;
+                return (
+                  <Tabs.Content key={type} value={type} className="outline-none">
+                    {index >= 0 && <SectionForm form={form} sectionIndex={index} />}
+                  </Tabs.Content>
+                );
+              })}
             </div>
           </Tabs.Root>
 
@@ -282,7 +257,14 @@ export default function CVBuilderPage() {
             Built by <a href="https://ashlensingh.com" target="_blank" rel="noopener noreferrer" className="text-ink hover:underline underline-offset-2 transition-colors">Ashlen Singh</a><span className="text-ink-faint"> · Designer</span>
           </span>
         </div>
-        <div className="flex justify-end">
+        <div className="flex justify-end items-center gap-5">
+          <button
+            type="button"
+            onClick={() => setBackupOpen(true)}
+            className="text-[12px] text-ink-soft hover:text-ink transition-colors underline-offset-2 hover:underline"
+          >
+            Backup &amp; restore
+          </button>
           <button
             type="button"
             onClick={() => setConfirmOpen(true)}
@@ -352,6 +334,16 @@ export default function CVBuilderPage() {
         </Dialog.Portal>
       </Dialog.Root>
 
+      <BackupDialog
+        open={backupOpen}
+        onOpenChange={setBackupOpen}
+        data={data}
+        onRestore={(cv) => {
+          restore(cv);
+          setBackupOpen(false);
+        }}
+      />
+
       <Dialog.Root open={confirmOpen} onOpenChange={setConfirmOpen}>
         <Dialog.Portal>
           <Dialog.Overlay className="fixed inset-0 bg-ink/30 backdrop-blur-sm z-50" />
@@ -360,7 +352,7 @@ export default function CVBuilderPage() {
               Reset everything?
             </Dialog.Title>
             <Dialog.Description className="text-[13px] text-ink-mid leading-snug mb-6">
-              This clears all CV data permanently. You can&apos;t undo this.
+              This clears your CV from this browser. A copy is kept under Backup, so you can bring it back if this was a mistake.
             </Dialog.Description>
             <div className="flex justify-end gap-2">
               <Dialog.Close asChild>

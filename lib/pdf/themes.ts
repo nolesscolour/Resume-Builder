@@ -36,6 +36,11 @@ Font.register({
   ],
 });
 
+// Libre Baskerville and Libre Caslon have no rupee sign and no Vietnamese.
+// react-pdf takes those characters from the next font in the stack.
+const BASKERVILLE_STACK = ["LibreBaskerville", "SourceSerif"];
+const CASLON_STACK = ["LibreCaslon", "SourceSerif"];
+
 // CVs read badly with words split across lines. Turn hyphenation off.
 Font.registerHyphenationCallback((word) => [word]);
 
@@ -119,7 +124,7 @@ export const HARVARD: PdfTheme = {
     marginBottom: 12,
   },
   nameStyle: {
-    fontFamily: "LibreCaslon",
+    fontFamily: CASLON_STACK,
     fontSize: 24,
     fontWeight: 700,
     letterSpacing: 1.4,
@@ -139,7 +144,7 @@ export const HARVARD: PdfTheme = {
   contactSeparator: "  ·  ",
   sectionStyle: { marginBottom: 10 },
   sectionTitleStyle: {
-    fontFamily: "LibreCaslon",
+    fontFamily: CASLON_STACK,
     fontSize: 11.5,
     fontWeight: 700,
     textTransform: "uppercase",
@@ -301,7 +306,7 @@ export const BASKERVILLE: PdfTheme = {
     paddingTop: PAGE_PADDING_NORMAL,
     paddingBottom: PAGE_PADDING_NORMAL,
     paddingHorizontal: PAGE_PADDING_NORMAL,
-    fontFamily: "LibreBaskerville",
+    fontFamily: BASKERVILLE_STACK,
     fontSize: 10,
     color: INK,
     lineHeight: 1.45,
@@ -312,7 +317,7 @@ export const BASKERVILLE: PdfTheme = {
     marginBottom: 14,
   },
   nameStyle: {
-    fontFamily: "LibreBaskerville",
+    fontFamily: BASKERVILLE_STACK,
     fontSize: 26,
     fontWeight: 400,
     letterSpacing: 0.4,
@@ -334,7 +339,7 @@ export const BASKERVILLE: PdfTheme = {
   contactSeparator: "  ·  ",
   sectionStyle: { marginBottom: 12 },
   sectionTitleStyle: {
-    fontFamily: "LibreBaskerville",
+    fontFamily: BASKERVILLE_STACK,
     fontSize: 9.5,
     fontWeight: 600,
     textTransform: "uppercase",

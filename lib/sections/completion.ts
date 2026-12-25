@@ -1,5 +1,12 @@
 import type { CVData } from "@/lib/schema";
-export type TabId = "personal" | "summary" | "experience" | "education" | "skills";
+export type TabId =
+  | "personal"
+  | "summary"
+  | "experience"
+  | "projects"
+  | "education"
+  | "skills"
+  | "certifications";
 export type TabState = "empty" | "partial" | "complete";
 export type TabStatus = {
   id: TabId;
@@ -11,8 +18,10 @@ export function getTabStatuses(data: CVData): TabStatus[] {
     { id: "personal", label: "Personal", state: personalState(data) },
     { id: "summary", label: "Summary", state: summaryState(data) },
     { id: "experience", label: "Experience", state: experienceState(data) },
+    { id: "projects", label: "Projects", state: projectsState(data) },
     { id: "education", label: "Education", state: educationState(data) },
     { id: "skills", label: "Skills", state: skillsState(data) },
+    { id: "certifications", label: "Certifications", state: certificationsState(data) },
   ];
 }
 function personalState(data: CVData): TabState {
@@ -75,6 +84,22 @@ function skillsState(data: CVData): TabState {
   if (nonEmpty.length === 0) return "empty";
   const anyWithItems = nonEmpty.some((g) => g.items.length > 0);
   return anyWithItems ? "complete" : "partial";
+}
+function projectsState(data: CVData): TabState {
+  const s = data.sections.find((x) => x.type === "projects");
+  if (s?.type !== "projects") return "empty";
+  const nonEmpty = s.data.items.filter(
+    (i) => i.name.trim() || i.link.trim() || i.description.trim() || i.bullets.some((b) => b.text.trim())
+  );
+  if (nonEmpty.length === 0) return "empty";
+  return nonEmpty.every((i) => i.name.trim()) ? "complete" : "partial";
+}
+function certificationsState(data: CVData): TabState {
+  const s = data.sections.find((x) => x.type === "certifications");
+  if (s?.type !== "certifications") return "empty";
+  const nonEmpty = s.data.items.filter((i) => i.name.trim() || i.issuer.trim() || i.date.trim());
+  if (nonEmpty.length === 0) return "empty";
+  return nonEmpty.every((i) => i.name.trim()) ? "complete" : "partial";
 }
 export function canExport(data: CVData): { ok: boolean; reason: string } {
   if (!data.personalInfo.fullName.trim()) {

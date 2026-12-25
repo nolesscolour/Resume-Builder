@@ -75,10 +75,33 @@ export function formatDate(raw: string): string {
   return d.month ? `${MONTHS[d.month - 1]} ${d.year}` : String(d.year);
 }
 
-/** "Mar 2022 – Present". En dash, never an em dash. */
-export function formatDateRange(start: string, end: string, current: boolean): string {
+/** True when the date is after the current month (or year, for year-only dates). */
+export function isFuture(raw: string, now = new Date()): boolean {
+  const d = parseDate(raw);
+  if (!d) return false;
+  const y = now.getFullYear();
+  const m = now.getMonth() + 1;
+  if (d.year !== y) return d.year > y;
+  return d.month !== null && d.month > m;
+}
+
+/**
+ * "Mar 2022 – Present". En dash, never an em dash.
+ * With `expected`, a future end date reads "Expected 2027" (degrees in progress).
+ */
+export function formatDateRange(
+  start: string,
+  end: string,
+  current: boolean,
+  options: { expected?: boolean } = {}
+): string {
   const s = formatDate(start);
-  const e = current ? "Present" : formatDate(end);
+  const endText = formatDate(end);
+  const e = current
+    ? "Present"
+    : options.expected && endText && isFuture(end)
+      ? `Expected ${endText}`
+      : endText;
   if (!s && !e) return "";
   if (!s) return e;
   if (!e) return s;

@@ -308,7 +308,7 @@ function JobCard({
                 <span className="font-mono text-[10.5px] tracking-wider uppercase text-ink-mid">
                   Bullet points
                 </span>
-                <FieldTip text="Start each bullet with a strong past-tense verb: 'Led', 'Built', 'Shipped', 'Reduced'. Quantify impact whenever possible: '40% faster', '$2M saved', '3-person team'. Skip 'responsible for' and 'helped with': they signal absence of agency. One line per bullet, 3-6 bullets per role." />
+                <FieldTip text="Start each bullet with a strong past-tense verb: 'Led', 'Built', 'Shipped', 'Reduced'. Quantify impact whenever possible: '40% faster', 'saved 6 hours a week', '3-person team'. Skip 'responsible for' and 'helped with': they signal absence of agency. One line per bullet, 3-6 bullets per role." />
               </div>
               <button
                 type="button"

@@ -54,7 +54,7 @@ export const TIPS: Record<CVType, CVTypeContent> = {
       experience: {
         dos: [
           "Start each bullet with a strong verb: 'Built', 'Migrated', 'Shipped', 'Reduced'.",
-          "Quantify: 'Reduced p99 latency by 60%', 'Shipped to 2M users', 'Saved $200k/year in infra costs'.",
+          "Quantify: 'Reduced p99 latency by 60%', 'Shipped to 2M users', 'Cut infra costs by 30%'.",
           "Name the tech only when it's load-bearing: 'Rewrote auth service in Rust' beats 'Used Rust, Go, Python, JS'.",
           "Lead with impact, follow with method: 'Cut deploy time from 40min to 4min by parallelizing CI stages.'",
         ],
@@ -80,7 +80,7 @@ export const TIPS: Record<CVType, CVTypeContent> = {
       education: {
         dos: [
           "Lead with the institution, then degree.",
-          "Include GPA only if 3.5+/4.0 or equivalent.",
+          "Include your grade only if it's strong: 3.5+/4.0 GPA, 8.5+/10 CGPA, a First, or top 10% of your class.",
           "Mention relevant coursework only if you're early career (under 3 years experience).",
         ],
         donts: [
@@ -251,7 +251,7 @@ export const TIPS: Record<CVType, CVTypeContent> = {
         ],
         donts: [
           "Don't pad with every PM certification course.",
-          "Skip GPA unless 3.7+/4.0 from a known program.",
+          "Skip grades unless they're strong (3.7+/4.0 GPA, 9+/10 CGPA) and from a known programme.",
         ],
       },
     },
@@ -403,7 +403,7 @@ export const TIPS: Record<CVType, CVTypeContent> = {
       education: {
         dos: [
           "Lead with school + degree + expected graduation.",
-          "Include GPA if 3.5+/4.0.",
+          "Include your GPA or CGPA if it's strong (3.5+/4.0, 8.5+/10).",
           "List relevant coursework, especially for technical roles.",
           "Mention scholarships, deans list, honors.",
         ],

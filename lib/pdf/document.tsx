@@ -7,7 +7,7 @@ import {
   type DatePlacement,
   type HeaderSpacing,
 } from "@/lib/schema";
-import { formatDateRange } from "@/lib/dates";
+import { formatDate, formatDateRange } from "@/lib/dates";
 
 type Props = {
   data: CVData;
@@ -26,11 +26,20 @@ export function CVPdfDocument({ data, themeId, paperSize }: Props) {
   const experience = data.sections.find((s) => s.type === "experience");
   const education = data.sections.find((s) => s.type === "education");
   const skills = data.sections.find((s) => s.type === "skills");
+  const projects = data.sections.find((s) => s.type === "projects");
+  const certifications = data.sections.find((s) => s.type === "certifications");
+
+  const name = data.personalInfo.fullName.trim();
+  const role = experience?.type === "experience" ? experience.data.items[0]?.role.trim() : "";
 
   return (
     <Document
-      title={data.personalInfo.fullName ? `${data.personalInfo.fullName}, CV` : "CV"}
-      author={data.personalInfo.fullName || undefined}
+      title={name ? `${name}, CV` : "CV"}
+      author={name || undefined}
+      subject={role ? `CV: ${role}` : "CV"}
+      creator="CV Builder"
+      producer="CV Builder"
+      language="en"
     >
       <Page size={paper.pdfSize} style={theme.pageStyle}>
         <PersonalHeader data={data.personalInfo} theme={theme} spacing={data.headerSpacing} />
@@ -48,12 +57,20 @@ export function CVPdfDocument({ data, themeId, paperSize }: Props) {
           <ExperienceBlock items={experience.data.items} theme={theme} placement={placement} />
         )}
 
+        {projects?.type === "projects" && projects.data.items.length > 0 && (
+          <ProjectsBlock items={projects.data.items} theme={theme} />
+        )}
+
         {education?.type === "education" && education.data.items.length > 0 && (
           <EducationBlock items={education.data.items} theme={theme} placement={placement} />
         )}
 
         {skills?.type === "skills" && skills.data.groups.length > 0 && (
           <SkillsBlock groups={skills.data.groups} theme={theme} />
+        )}
+
+        {certifications?.type === "certifications" && certifications.data.items.length > 0 && (
+          <CertificationsBlock items={certifications.data.items} theme={theme} />
         )}
       </Page>
     </Document>
@@ -302,7 +319,7 @@ function EducationBlock({
     <View style={theme.sectionStyle}>
       {filtered.map((edu, index) => {
         const degreeLine = [edu.degree.trim(), edu.field.trim()].filter(Boolean).join(", ");
-        const dates = formatDateRange(edu.startDate, edu.endDate, false);
+        const dates = formatDateRange(edu.startDate, edu.endDate, false, { expected: true });
         const school = edu.school.trim() || "School";
         const location = edu.location.trim();
         return (
@@ -331,7 +348,7 @@ function EducationBlock({
                 <InlineMeta lead={degreeLine} location={location} dates={dates} theme={theme} />
               </>
             )}
-            {edu.gpa.trim() ? <Text style={theme.mutedStyle}>GPA: {edu.gpa.trim()}</Text> : null}
+            {edu.gpa.trim() ? <Text style={theme.mutedStyle}>{formatGrade(edu.gpa)}</Text> : null}
           </View>
         );
       })}
@@ -362,4 +379,113 @@ function SkillsBlock({
       ))}
     </View>
   );
+}
+
+function ProjectsBlock({
+  items,
+  theme,
+}: {
+  items: Array<{
+    id: string;
+    name: string;
+    link: string;
+    description: string;
+    bullets: Array<{ id: string; text: string }>;
+  }>;
+  theme: PdfThemeStyles;
+}) {
+  const filtered = items.filter((p) => p.name.trim());
+  if (filtered.length === 0) return null;
+
+  const linkStyle = {
+    color: (theme.itemDateStyle.color as string | undefined) ?? "#1a1a1a",
+    textDecoration: "none" as const,
+  };
+
+  return (
+    <View style={theme.sectionStyle}>
+      {filtered.map((p, index) => {
+        const bullets = p.bullets.filter((b) => b.text.trim());
+        const link = p.link.trim();
+        const href = webHref(link);
+        const about = p.description.trim();
+        return (
+          <View key={p.id} style={{ marginBottom: 6 }}>
+            <View wrap={false}>
+              {index === 0 && <Text style={theme.sectionTitleStyle}>Projects</Text>}
+              <Text style={theme.itemTitleStyle}>{p.name.trim()}</Text>
+              {(about || link) && (
+                <Text style={{ ...theme.itemSubtitleStyle, marginBottom: 1 }}>
+                  {about}
+                  {link ? (
+                    <Text style={{ ...theme.itemDateStyle, fontStyle: theme.itemDateStyle.fontStyle ?? "normal" }}>
+                      {about ? theme.contactSeparator : ""}
+                      {href ? (
+                        <Link src={href} style={linkStyle}>
+                          {link.replace(/^https?:\/\//i, "")}
+                        </Link>
+                      ) : (
+                        link
+                      )}
+                    </Text>
+                  ) : null}
+                </Text>
+              )}
+            </View>
+            <Bullets bullets={bullets} theme={theme} />
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
+// One line per certification: "Name · Issuer · Mar 2024". Always inline:
+// it's short, and one text run keeps the date with its certificate.
+function CertificationsBlock({
+  items,
+  theme,
+}: {
+  items: Array<{ id: string; name: string; issuer: string; date: string }>;
+  theme: PdfThemeStyles;
+}) {
+  const filtered = items.filter((c) => c.name.trim());
+  if (filtered.length === 0) return null;
+  const metaStyle = {
+    ...theme.itemDateStyle,
+    fontStyle: theme.itemDateStyle.fontStyle ?? "normal",
+  };
+
+  return (
+    <View style={theme.sectionStyle}>
+      {filtered.map((c, index) => {
+        const meta = [c.issuer.trim(), formatDate(c.date)].filter(Boolean);
+        return (
+          <View key={c.id} style={{ marginBottom: 1 }} wrap={false}>
+            {index === 0 && <Text style={theme.sectionTitleStyle}>Certifications</Text>}
+            <Text style={theme.bodyStyle}>
+              <Text style={{ fontWeight: 700 }}>{c.name.trim()}</Text>
+              {meta.length > 0 ? (
+                <Text style={metaStyle}>
+                  {theme.contactSeparator}
+                  {meta.join(theme.contactSeparator)}
+                </Text>
+              ) : null}
+            </Text>
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
+// Grades print as written when they carry their own label ("CGPA 8.6/10",
+// "First Class"). A bare number gets one: /10 reads as CGPA, /4 or /5 as GPA,
+// a percentage as Score.
+function formatGrade(raw: string): string {
+  const g = raw.trim();
+  if (/[a-z]/i.test(g)) return g;
+  if (/\/\s*10(\.0+)?$/.test(g)) return `CGPA: ${g}`;
+  if (/%$/.test(g)) return `Score: ${g}`;
+  return `GPA: ${g}`;
 }

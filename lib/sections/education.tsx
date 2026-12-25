@@ -286,10 +286,10 @@ function EduCard({
               tip="Graduation year. For a degree you're still doing, pick the expected year."
             />
           </div>
-          <FieldRow label="GPA" last tip="Only include if it's 3.5/4.0 or above (or top 25% equivalent). Below that, leave it blank: a low GPA hurts more than no GPA. Always include the scale: '3.8/4.0', not just '3.8'.">
+          <FieldRow label="Grade" last tip="Write it the way your institution does: 'CGPA 8.6/10', 'GPA 3.8/4.0', 'First Class', '82%'. Include it only if it's strong; leave it blank otherwise.">
             <input
               {...form.register(`sections.${sectionIndex}.data.items.${eduIndex}.gpa`)}
-              placeholder="3.8 / 4.0 (optional)"
+              placeholder="CGPA 8.6/10 (optional)"
               className={inputClass}
             />
           </FieldRow>
