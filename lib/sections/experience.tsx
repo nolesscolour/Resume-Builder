@@ -22,6 +22,7 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import type { SectionEntry, SectionFormProps } from "./types";
 import { FieldRow, FieldTip } from "./field-row";
+import { DateCell } from "./date-cell";
 import type { SectionByType } from "@/lib/schema";
 
 type ExperienceSection = SectionByType<"experience">;
@@ -276,33 +277,21 @@ function JobCard({
               className={inputClass}
             />
           </FieldRow>
-          <div className="grid grid-cols-2 border-b border-hairline">
-            <div className="grid grid-cols-[60px_1fr_44px] items-center focus-within:bg-ivory-warm transition-colors">
-              <label className="text-[13px] text-ink-soft px-3 py-3.5 font-medium">Start</label>
-              <input
-                {...form.register(`sections.${sectionIndex}.data.items.${jobIndex}.startDate`)}
-                placeholder="MM/YYYY"
-                className={inputClass}
-              />
-              <div className="border-l border-hairline h-full flex items-center justify-center">
-                <FieldTip text="Use MM/YYYY format (e.g., '03/2022'). Consistency across all entries beats precision." />
-              </div>
-            </div>
-            <div className="grid grid-cols-[60px_1fr_44px] items-center border-l border-hairline focus-within:bg-ivory-warm transition-colors">
-              <label className="text-[13px] text-ink-soft px-3 py-3.5 font-medium">End</label>
-              {isCurrent ? (
-                <span className="text-[14px] text-ink-mid py-3.5 pr-4">Present</span>
-              ) : (
-                <input
-                  {...form.register(`sections.${sectionIndex}.data.items.${jobIndex}.endDate`)}
-                  placeholder="MM/YYYY"
-                  className={inputClass}
-                />
-              )}
-              <div className="border-l border-hairline h-full flex items-center justify-center">
-                <FieldTip text="Use MM/YYYY. If you still work here, tick 'I currently work here' and the CV will say Present. Avoid blank end dates: recruiters read them as gaps." />
-              </div>
-            </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 border-b border-hairline">
+            <DateCell
+              form={form}
+              name={`sections.${sectionIndex}.data.items.${jobIndex}.startDate`}
+              label="Start"
+              first
+              tip="Pick the month and year you started. Use the same precision for every job: ATS tools work out time in each role from these."
+            />
+            <DateCell
+              form={form}
+              name={`sections.${sectionIndex}.data.items.${jobIndex}.endDate`}
+              label="End"
+              present={isCurrent}
+              tip="If you still work here, tick 'I currently work here' and the CV will say Present. Avoid blank end dates: recruiters read them as gaps."
+            />
           </div>
           <label className="flex items-center gap-2.5 px-4 py-3 border-b border-hairline cursor-pointer text-[13px] text-ink-soft has-[:checked]:text-ink focus-within:bg-ivory-warm transition-colors">
             <input

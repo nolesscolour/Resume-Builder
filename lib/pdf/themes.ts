@@ -84,7 +84,10 @@ export type PdfTheme = {
   mutedStyle: Style;
 };
 
-// Color constants (matching screen theme)
+// ATS rule: keep letterSpacing under ~0.06em (0.6pt at 10pt). Wider tracking
+// makes parsers read headings as single letters ("W O R K") and lose sections.
+
+// Color constants
 const INK = "#1a1a1a";
 const INK_SOFT = "#4a4843";
 const INK_MID = "#8a8780";
@@ -119,7 +122,7 @@ export const HARVARD: PdfTheme = {
     fontFamily: "LibreCaslon",
     fontSize: 24,
     fontWeight: 700,
-    letterSpacing: 1.8,
+    letterSpacing: 1.4,
     color: INK,
     textTransform: "uppercase",
     lineHeight: 1,
@@ -140,7 +143,7 @@ export const HARVARD: PdfTheme = {
     fontSize: 11.5,
     fontWeight: 700,
     textTransform: "uppercase",
-    letterSpacing: 1.4,
+    letterSpacing: 0.7,
     borderBottomWidth: 0.75,
     borderBottomColor: INK,
     paddingBottom: 1,
@@ -205,7 +208,7 @@ export const FAANG: PdfTheme = {
     fontSize: 10,
     fontWeight: 900,
     textTransform: "uppercase",
-    letterSpacing: 1.2,
+    letterSpacing: 0.6,
     color: INK,
     marginBottom: 6,
   },
@@ -265,7 +268,7 @@ export const DENSE: PdfTheme = {
     fontSize: 9,
     fontWeight: 900,
     textTransform: "uppercase",
-    letterSpacing: 1,
+    letterSpacing: 0.5,
     color: INK,
     marginBottom: 3,
     borderBottomWidth: 0.5,
@@ -332,10 +335,10 @@ export const BASKERVILLE: PdfTheme = {
   sectionStyle: { marginBottom: 12 },
   sectionTitleStyle: {
     fontFamily: "LibreBaskerville",
-    fontSize: 8.5,
+    fontSize: 9.5,
     fontWeight: 600,
     textTransform: "uppercase",
-    letterSpacing: 2.4,
+    letterSpacing: 0.55,
     textAlign: "center",
     borderBottomWidth: 0.5,
     borderBottomColor: INK,

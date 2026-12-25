@@ -21,7 +21,8 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import type { SectionEntry, SectionFormProps } from "./types";
-import { FieldRow, FieldTip } from "./field-row";
+import { FieldRow } from "./field-row";
+import { DateCell } from "./date-cell";
 import type { SectionByType } from "@/lib/schema";
 
 type EducationSection = SectionByType<"education">;
@@ -270,29 +271,20 @@ function EduCard({
               className={inputClass}
             />
           </FieldRow>
-          <div className="grid grid-cols-2 border-b border-hairline">
-            <div className="grid grid-cols-[60px_1fr_44px] items-center focus-within:bg-ivory-warm transition-colors">
-              <label className="text-[13px] text-ink-soft px-3 py-3.5 font-medium">Start</label>
-              <input
-                {...form.register(`sections.${sectionIndex}.data.items.${eduIndex}.startDate`)}
-                placeholder="MM/YYYY"
-                className={inputClass}
-              />
-              <div className="border-l border-hairline h-full flex items-center justify-center">
-                <FieldTip text="Use MM/YYYY format. Use the actual start of your program, not the calendar year you were accepted." />
-              </div>
-            </div>
-            <div className="grid grid-cols-[60px_1fr_44px] items-center border-l border-hairline focus-within:bg-ivory-warm transition-colors">
-              <label className="text-[13px] text-ink-soft px-3 py-3.5 font-medium">End</label>
-              <input
-                {...form.register(`sections.${sectionIndex}.data.items.${eduIndex}.endDate`)}
-                placeholder="MM/YYYY"
-                className={inputClass}
-              />
-              <div className="border-l border-hairline h-full flex items-center justify-center">
-                <FieldTip text="Graduation date (MM/YYYY). For ongoing degrees, use 'Expected MM/YYYY'." />
-              </div>
-            </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 border-b border-hairline">
+            <DateCell
+              form={form}
+              name={`sections.${sectionIndex}.data.items.${eduIndex}.startDate`}
+              label="Start"
+              first
+              tip="When the programme started. Year alone is fine for degrees; leave the month empty."
+            />
+            <DateCell
+              form={form}
+              name={`sections.${sectionIndex}.data.items.${eduIndex}.endDate`}
+              label="End"
+              tip="Graduation year. For a degree you're still doing, pick the expected year."
+            />
           </div>
           <FieldRow label="GPA" last tip="Only include if it's 3.5/4.0 or above (or top 25% equivalent). Below that, leave it blank: a low GPA hurts more than no GPA. Always include the scale: '3.8/4.0', not just '3.8'.">
             <input

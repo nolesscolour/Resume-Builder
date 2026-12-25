@@ -140,6 +140,12 @@ export type ThemeId = (typeof THEMES)[number];
 
 export const themeSchema = z.enum(THEMES).default("harvard");
 
+// Where dates and locations go in Experience and Education.
+// "inline": on the role line. Every parser we tested keeps them with the job.
+// "right": the classic right-aligned column. Some parsers move it out of order.
+export const DATE_PLACEMENTS = ["inline", "right"] as const;
+export type DatePlacement = (typeof DATE_PLACEMENTS)[number];
+
 export const PAPER_SIZE_IDS = ["a4", "letter"] as const;
 export type PaperSize = (typeof PAPER_SIZE_IDS)[number];
 
@@ -165,6 +171,7 @@ export const cvSchema = z.object({
   headerSpacing: z.enum(HEADER_SPACINGS).default("normal"),
   // A4 by default: most users outside the US and Canada need it.
   paperSize: z.enum(PAPER_SIZE_IDS).default("a4"),
+  datePlacement: z.enum(DATE_PLACEMENTS).default("inline"),
   personalInfo: personalInfoSchema,
   sections: z.array(sectionSchema).default([]),
 });

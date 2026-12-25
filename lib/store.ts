@@ -22,6 +22,7 @@ function makeDefaultCV(): CVData {
     theme: "harvard",
     headerSpacing: "normal",
     paperSize: "a4",
+    datePlacement: "inline",
     personalInfo: {
       fullName: "",
       email: "",

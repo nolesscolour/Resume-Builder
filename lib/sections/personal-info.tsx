@@ -1,7 +1,7 @@
 "use client";
 
 import type { UseFormReturn } from "react-hook-form";
-import type { CVData, HeaderSpacing } from "@/lib/schema";
+import type { CVData, DatePlacement, HeaderSpacing } from "@/lib/schema";
 import { FieldRow } from "./field-row";
 
 // Personal info is special — it lives at the root, not in sections[].
@@ -68,12 +68,27 @@ export function PersonalInfoForm({ form }: { form: UseFormReturn<CVData> }) {
         />
       </FieldRow>
     </div>
-    <HeaderSpacingPicker form={form} />
+    <OptionGroup
+      form={form}
+      name="headerSpacing"
+      title="Header spacing"
+      caption="Gap between your name and contact line"
+      options={SPACING_OPTIONS}
+    />
+    <OptionGroup
+      form={form}
+      name="datePlacement"
+      title="Date placement"
+      caption="For Experience and Education"
+      options={DATE_OPTIONS}
+    />
     </>
   );
 }
 
-const SPACING_OPTIONS: { value: HeaderSpacing; label: string; hint: string }[] = [
+type Option = { value: string; label: string; hint: string };
+
+const SPACING_OPTIONS: Option[] = [
   {
     value: "tight",
     label: "Tight",
@@ -89,31 +104,54 @@ const SPACING_OPTIONS: { value: HeaderSpacing; label: string; hint: string }[] =
     label: "Airy",
     hint: "More room under your name. Suits short names and sparse pages.",
   },
-];
+] satisfies Array<Option & { value: HeaderSpacing }>;
 
-function HeaderSpacingPicker({ form }: { form: UseFormReturn<CVData> }) {
+const DATE_OPTIONS: Option[] = [
+  {
+    value: "inline",
+    label: "On the role line",
+    hint: "Senior Designer · Remote · Mar 2022 – Present. Safest for ATS: dates stay attached to the right job.",
+  },
+  {
+    value: "right",
+    label: "Right-aligned",
+    hint: "The classic look. Some ATS parsers read right-aligned dates out of order and can attach them to the wrong job.",
+  },
+] satisfies Array<Option & { value: DatePlacement }>;
+
+function OptionGroup({
+  form,
+  name,
+  title,
+  caption,
+  options,
+}: {
+  form: UseFormReturn<CVData>;
+  name: "headerSpacing" | "datePlacement";
+  title: string;
+  caption: string;
+  options: Option[];
+}) {
   return (
     <fieldset className="mt-4 border border-hairline rounded-md bg-paper overflow-hidden">
-      <legend className="sr-only">Header spacing</legend>
+      <legend className="sr-only">{title}</legend>
       <div className="px-4 py-3 border-b border-hairline flex items-baseline justify-between gap-3">
         <span className="font-mono text-[10.5px] tracking-wider uppercase text-ink-mid">
-          Header spacing
+          {title}
         </span>
-        <span className="text-[12px] text-ink-faint text-right">
-          Gap between your name and contact line
-        </span>
+        <span className="text-[12px] text-ink-faint text-right">{caption}</span>
       </div>
-      {SPACING_OPTIONS.map((o, i) => (
+      {options.map((o, i) => (
         <label
           key={o.value}
           className={`flex items-start gap-3 px-4 py-3 cursor-pointer transition-colors hover:bg-ivory has-[:checked]:bg-ivory-warm ${
-            i < SPACING_OPTIONS.length - 1 ? "border-b border-hairline" : ""
+            i < options.length - 1 ? "border-b border-hairline" : ""
           }`}
         >
           <input
             type="radio"
             value={o.value}
-            {...form.register("headerSpacing")}
+            {...form.register(name)}
             className="mt-[3px] accent-ink"
           />
           <span className="min-w-0">
