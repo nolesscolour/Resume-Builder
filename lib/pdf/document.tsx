@@ -19,7 +19,7 @@ export function CVPdfDocument({ data, themeId, paperSize }: Props) {
 
   return (
     <Document
-      title={data.personalInfo.fullName ? `${data.personalInfo.fullName} — CV` : "CV"}
+      title={data.personalInfo.fullName ? `${data.personalInfo.fullName}, CV` : "CV"}
       author={data.personalInfo.fullName || undefined}
     >
       <Page size={paper.pdfSize} style={theme.pageStyle}>
@@ -82,6 +82,45 @@ function PersonalHeader({
   );
 }
 
+type PdfThemeStyles = ReturnType<typeof getPdfTheme>;
+
+function Bullets({ bullets, theme }: { bullets: Array<{ id: string; text: string }>; theme: PdfThemeStyles }) {
+  if (bullets.length === 0) return null;
+  return (
+    <View style={theme.bulletListStyle}>
+      {bullets.map((b) => (
+        <View key={b.id} style={theme.bulletItemStyle}>
+          <Text style={theme.bulletDotStyle}>•</Text>
+          <Text style={theme.bulletTextStyle}>{b.text.trim()}</Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+// Title on the left, date or location on the right. Either side may be empty.
+function SplitRow({
+  left,
+  right,
+  leftStyle,
+  rightStyle,
+  theme,
+}: {
+  left: string;
+  right: string;
+  leftStyle: PdfThemeStyles["itemTitleStyle"];
+  rightStyle: PdfThemeStyles["itemDateStyle"];
+  theme: PdfThemeStyles;
+}) {
+  if (!left && !right) return null;
+  return (
+    <View style={theme.itemHeaderStyle}>
+      <Text style={leftStyle}>{left}</Text>
+      {right ? <Text style={rightStyle}>{right}</Text> : null}
+    </View>
+  );
+}
+
 function ExperienceBlock({
   items,
   theme,
@@ -96,7 +135,7 @@ function ExperienceBlock({
     current: boolean;
     bullets: Array<{ id: string; text: string }>;
   }>;
-  theme: ReturnType<typeof getPdfTheme>;
+  theme: PdfThemeStyles;
 }) {
   const filtered = items.filter(
     (i) => i.company.trim() || i.role.trim() || i.bullets.some((b) => b.text.trim())
@@ -106,55 +145,34 @@ function ExperienceBlock({
   return (
     <View style={theme.sectionStyle}>
       {filtered.map((job, index) => {
-        const validBullets = job.bullets.filter((b) => b.text.trim());
-        const dateRange = formatDateRange(job.startDate, job.endDate, job.current);
-        const isFirst = index === 0;
-        const entryInner = (
+        const bullets = job.bullets.filter((b) => b.text.trim());
+        const dateRange = formatDateRange(job.startDate.trim(), job.endDate.trim(), job.current);
+        const header = (
           <>
-            <View style={theme.itemHeaderStyle}>
-              <Text style={theme.itemTitleStyle}>{job.company || "Company"}</Text>
-              {dateRange && <Text style={theme.itemDateStyle}>{dateRange}</Text>}
-            </View>
-            {job.role && <Text style={theme.itemSubtitleStyle}>{job.role}</Text>}
-            {validBullets.length > 0 && (
-              <View style={theme.bulletListStyle}>
-                {validBullets.map((b) => (
-                  <View key={b.id} style={theme.bulletItemStyle}>
-                    <Text style={theme.bulletDotStyle}>•</Text>
-                    <Text style={theme.bulletTextStyle}>{b.text}</Text>
-                  </View>
-                ))}
-              </View>
-            )}
+            <SplitRow
+              left={job.company.trim() || "Company"}
+              right={dateRange}
+              leftStyle={theme.itemTitleStyle}
+              rightStyle={theme.itemDateStyle}
+              theme={theme}
+            />
+            <SplitRow
+              left={job.role.trim()}
+              right={job.location.trim()}
+              leftStyle={theme.itemSubtitleStyle}
+              rightStyle={{ ...theme.itemDateStyle, marginBottom: 1 }}
+              theme={theme}
+            />
           </>
         );
-        if (isFirst) {
-          return (
-            <View key={job.id} style={{ marginBottom: 6 }}>
-              <View wrap={false}>
-                <Text style={theme.sectionTitleStyle}>Work Experience</Text>
-                <View style={theme.itemHeaderStyle}>
-                  <Text style={theme.itemTitleStyle}>{job.company || "Company"}</Text>
-                  {dateRange && <Text style={theme.itemDateStyle}>{dateRange}</Text>}
-                </View>
-                {job.role && <Text style={theme.itemSubtitleStyle}>{job.role}</Text>}
-              </View>
-              {validBullets.length > 0 && (
-                <View style={theme.bulletListStyle}>
-                  {validBullets.map((b) => (
-                    <View key={b.id} style={theme.bulletItemStyle}>
-                      <Text style={theme.bulletDotStyle}>•</Text>
-                      <Text style={theme.bulletTextStyle}>{b.text}</Text>
-                    </View>
-                  ))}
-                </View>
-              )}
-            </View>
-          );
-        }
         return (
           <View key={job.id} style={{ marginBottom: 6 }}>
-            {entryInner}
+            {/* Keep the section title with the first entry's header. */}
+            <View wrap={false}>
+              {index === 0 && <Text style={theme.sectionTitleStyle}>Work Experience</Text>}
+              {header}
+            </View>
+            <Bullets bullets={bullets} theme={theme} />
           </View>
         );
       })}
@@ -176,7 +194,7 @@ function EducationBlock({
     endDate: string;
     gpa: string;
   }>;
-  theme: ReturnType<typeof getPdfTheme>;
+  theme: PdfThemeStyles;
 }) {
   const filtered = items.filter((i) => i.school.trim() || i.degree.trim());
   if (filtered.length === 0) return null;
@@ -184,30 +202,26 @@ function EducationBlock({
   return (
     <View style={theme.sectionStyle}>
       {filtered.map((edu, index) => {
-        const degreeLine = [edu.degree, edu.field].filter(Boolean).join(", ");
-        const dateRange = formatSimpleDateRange(edu.startDate, edu.endDate);
-        const isFirst = index === 0;
-        if (isFirst) {
-          return (
-            <View key={edu.id} style={{ marginBottom: 6 }} wrap={false}>
-              <Text style={theme.sectionTitleStyle}>Education</Text>
-              <View style={theme.itemHeaderStyle}>
-                <Text style={theme.itemTitleStyle}>{edu.school || "School"}</Text>
-                {dateRange && <Text style={theme.itemDateStyle}>{dateRange}</Text>}
-              </View>
-              {degreeLine && <Text style={theme.itemSubtitleStyle}>{degreeLine}</Text>}
-              {edu.gpa && <Text style={theme.mutedStyle}>GPA: {edu.gpa}</Text>}
-            </View>
-          );
-        }
+        const degreeLine = [edu.degree.trim(), edu.field.trim()].filter(Boolean).join(", ");
+        const dateRange = formatDateRange(edu.startDate.trim(), edu.endDate.trim(), false);
         return (
-          <View key={edu.id} style={{ marginBottom: 6 }}>
-            <View style={theme.itemHeaderStyle}>
-              <Text style={theme.itemTitleStyle}>{edu.school || "School"}</Text>
-              {dateRange && <Text style={theme.itemDateStyle}>{dateRange}</Text>}
-            </View>
-            {degreeLine && <Text style={theme.itemSubtitleStyle}>{degreeLine}</Text>}
-            {edu.gpa && <Text style={theme.mutedStyle}>GPA: {edu.gpa}</Text>}
+          <View key={edu.id} style={{ marginBottom: 6 }} wrap={false}>
+            {index === 0 && <Text style={theme.sectionTitleStyle}>Education</Text>}
+            <SplitRow
+              left={edu.school.trim() || "School"}
+              right={dateRange}
+              leftStyle={theme.itemTitleStyle}
+              rightStyle={theme.itemDateStyle}
+              theme={theme}
+            />
+            <SplitRow
+              left={degreeLine}
+              right={edu.location.trim()}
+              leftStyle={theme.itemSubtitleStyle}
+              rightStyle={{ ...theme.itemDateStyle, marginBottom: 1 }}
+              theme={theme}
+            />
+            {edu.gpa.trim() ? <Text style={theme.mutedStyle}>GPA: {edu.gpa.trim()}</Text> : null}
           </View>
         );
       })}
@@ -220,18 +234,18 @@ function SkillsBlock({
   theme,
 }: {
   groups: Array<{ id: string; label: string; items: string[] }>;
-  theme: ReturnType<typeof getPdfTheme>;
+  theme: PdfThemeStyles;
 }) {
   const filtered = groups.filter((g) => g.items.length > 0);
   if (filtered.length === 0) return null;
 
   return (
     <View style={theme.sectionStyle}>
-      <Text style={theme.sectionTitleStyle}>Skills</Text>
-      {filtered.map((g) => (
+      {filtered.map((g, index) => (
         <View key={g.id} style={{ marginBottom: 1 }} wrap={false}>
+          {index === 0 && <Text style={theme.sectionTitleStyle}>Skills</Text>}
           <Text style={theme.bodyStyle}>
-            {g.label && <Text style={{ fontWeight: 700 }}>{g.label}: </Text>}
+            {g.label.trim() ? <Text style={{ fontWeight: 700 }}>{g.label.trim()}: </Text> : null}
             {g.items.join(", ")}
           </Text>
         </View>
@@ -240,17 +254,11 @@ function SkillsBlock({
   );
 }
 
+// En dash for ranges (typographically correct, and not an em dash).
 function formatDateRange(start: string, end: string, current: boolean): string {
   const endLabel = current ? "Present" : end;
   if (!start && !endLabel) return "";
   if (!start) return endLabel;
   if (!endLabel) return start;
-  return `${start} — ${endLabel}`;
-}
-
-function formatSimpleDateRange(start: string, end: string): string {
-  if (!start && !end) return "";
-  if (!start) return end;
-  if (!end) return start;
-  return `${start} — ${end}`;
+  return `${start} – ${endLabel}`;
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { uid } from "@/lib/uid";
 import { useEffect, useRef, useState } from "react";
 import { useFieldArray } from "react-hook-form";
 import { Plus, Trash2, GripVertical, ChevronDown } from "lucide-react";
@@ -19,7 +20,7 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import type { SectionEntry, SectionFormProps, SectionScreenProps } from "./types";
+import type { SectionEntry, SectionFormProps } from "./types";
 import { FieldRow, FieldTip } from "./field-row";
 import type { SectionByType } from "@/lib/schema";
 
@@ -27,7 +28,7 @@ type EducationSection = SectionByType<"education">;
 
 function makeEmptyEdu() {
   return {
-    id: crypto.randomUUID(),
+    id: uid(),
     school: "",
     degree: "",
     field: "",
@@ -192,7 +193,7 @@ function EduCard({
   const degree = form.watch(`sections.${sectionIndex}.data.items.${eduIndex}.degree` as const);
 
   const summaryTitle =
-    [school, degree].filter((s) => s && s.trim()).join(" — ") || `Entry #${eduIndex + 1}`;
+    [school, degree].filter((s) => s && s.trim()).join(" · ") || `Entry #${eduIndex + 1}`;
 
   return (
     <div className="border border-hairline rounded-md bg-paper overflow-hidden">
@@ -241,28 +242,28 @@ function EduCard({
 
       {isExpanded && (
         <>
-          <FieldRow label="School" required tip="Full official name of the institution. 'MIT' is fine if widely recognized; otherwise write it out. Don't include the department here — that goes in Field.">
+          <FieldRow label="School" required tip="Full official name of the institution. 'MIT' is fine if widely recognized; otherwise write it out. Don't include the department here. That goes in Field.">
             <input
               {...form.register(`sections.${sectionIndex}.data.items.${eduIndex}.school`)}
               placeholder="National Institute of Design"
               className={inputClass}
             />
           </FieldRow>
-          <FieldRow label="Degree" required tip="The degree name only: B.Tech, M.S., MBA, B.A., Ph.D. Skip 'Bachelor of' prefixes — use the standard abbreviation recruiters scan for.">
+          <FieldRow label="Degree" required tip="The degree name only: B.Tech, M.S., MBA, B.A., Ph.D. Skip 'Bachelor of' prefixes. Use the standard abbreviation recruiters scan for.">
             <input
               {...form.register(`sections.${sectionIndex}.data.items.${eduIndex}.degree`)}
               placeholder="B.Des"
               className={inputClass}
             />
           </FieldRow>
-          <FieldRow label="Field" tip="Major or specialization — Computer Science, Interaction Design, Mechanical Engineering. Skip generic terms like 'Studies'.">
+          <FieldRow label="Field" tip="Major or specialization: Computer Science, Interaction Design, Mechanical Engineering. Skip generic terms like 'Studies'.">
             <input
               {...form.register(`sections.${sectionIndex}.data.items.${eduIndex}.field`)}
               placeholder="Interaction Design"
               className={inputClass}
             />
           </FieldRow>
-          <FieldRow label="Location" tip="City and country. Helps recruiters who care about regional context — local employers often filter by it.">
+          <FieldRow label="Location" tip="City and country. Helps recruiters who care about regional context. Local employers often filter by it.">
             <input
               {...form.register(`sections.${sectionIndex}.data.items.${eduIndex}.location`)}
               placeholder="Ahmedabad, India"
@@ -293,7 +294,7 @@ function EduCard({
               </div>
             </div>
           </div>
-          <FieldRow label="GPA" last tip="Only include if it's 3.5/4.0 or above (or top 25% equivalent). Below that, leave it blank — a low GPA hurts more than no GPA. Always include the scale: '3.8/4.0', not just '3.8'.">
+          <FieldRow label="GPA" last tip="Only include if it's 3.5/4.0 or above (or top 25% equivalent). Below that, leave it blank: a low GPA hurts more than no GPA. Always include the scale: '3.8/4.0', not just '3.8'.">
             <input
               {...form.register(`sections.${sectionIndex}.data.items.${eduIndex}.gpa`)}
               placeholder="3.8 / 4.0 (optional)"
@@ -311,45 +312,10 @@ function EduCard({
 const inputClass =
   "w-full bg-transparent border-0 text-[14px] text-ink py-3.5 pr-4 outline-none placeholder:text-ink-faint";
 
-function EducationScreen({ section, theme }: SectionScreenProps<EducationSection>) {
-  const items = section.data.items.filter(
-    (i) => i.school.trim() || i.degree.trim()
-  );
-  if (items.length === 0) return null;
-
-  return (
-    <section className={theme.sectionClass}>
-      <h2 className={theme.sectionTitleClass}>Education</h2>
-      {items.map((edu) => {
-        const degreeLine = [edu.degree, edu.field].filter(Boolean).join(", ");
-        const dateRange = formatDateRange(edu.startDate, edu.endDate);
-        return (
-          <div key={edu.id} className="mb-2.5">
-            <div className={theme.itemHeaderClass}>
-              <span className={theme.itemTitleClass}>{edu.school || "School"}</span>
-              {dateRange && <span className={theme.itemDateClass}>{dateRange}</span>}
-            </div>
-            {degreeLine && <div className={theme.itemSubtitleClass}>{degreeLine}</div>}
-            {edu.gpa && <div className={theme.mutedClass}>GPA: {edu.gpa}</div>}
-          </div>
-        );
-      })}
-    </section>
-  );
-}
-
-function formatDateRange(start: string, end: string): string {
-  if (!start && !end) return "";
-  if (!start) return end;
-  if (!end) return start;
-  return `${start} — ${end}`;
-}
-
 export const educationEntry: SectionEntry<EducationSection> = {
   type: "education",
   label: "Education",
   description: "School, degree, dates.",
   formComponent: EducationForm,
-  screenComponent: EducationScreen as never,
   isEmpty: (s) => s.data.items.every((i) => !i.school.trim() && !i.degree.trim()),
 };

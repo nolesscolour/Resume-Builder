@@ -69,7 +69,7 @@ export const TIPS: Record<CVType, CVTypeContent> = {
         dos: [
           "Group by category: Languages, Frameworks, Infrastructure, Tools.",
           "List specific things: 'PostgreSQL', 'Kubernetes', 'React'.",
-          "Match keywords from the job description — ATS systems literally search for them.",
+          "Match keywords from the job description: ATS systems literally search for them.",
         ],
         donts: [
           "Don't list 'HTML/CSS' if you're applying to senior engineering roles. Implicit.",
@@ -104,7 +104,7 @@ export const TIPS: Record<CVType, CVTypeContent> = {
         ],
         donts: [
           "Don't say 'I make beautiful experiences'. Everyone does.",
-          "Avoid 'passionate about design' — empty calorie.",
+          "Avoid 'passionate about design': empty calorie.",
           "Don't list every Figma plugin you know.",
         ],
       },
@@ -117,7 +117,7 @@ export const TIPS: Record<CVType, CVTypeContent> = {
         ],
         donts: [
           "Don't describe deliverables only ('made wireframes, prototypes'). Describe outcomes.",
-          "Avoid 'pixel-perfect' — recruiters read it as junior.",
+          "Avoid 'pixel-perfect': recruiters read it as junior.",
           "Don't claim sole credit for cross-functional work.",
           "Skip 'created beautiful UI' bullets. Show it in your portfolio link, not your CV.",
         ],
@@ -136,7 +136,7 @@ export const TIPS: Record<CVType, CVTypeContent> = {
       },
       education: {
         dos: [
-          "Design degree, HCI, or related — list normally.",
+          "Design degree, HCI, or related: list normally.",
           "If self-taught, lead with your work and put education last.",
           "Bootcamps belong in education only if recent and reputable (Designlab, GA, IDF).",
         ],
@@ -159,7 +159,7 @@ export const TIPS: Record<CVType, CVTypeContent> = {
           "Mention your aesthetic anchor: 'Swiss typography, motion graphics, brand systems.'",
         ],
         donts: [
-          "Don't say 'creative thinker' — designers all are.",
+          "Don't say 'creative thinker': designers all are.",
           "Avoid 'passion for design'.",
           "Skip Adobe Suite name-drops in the summary.",
         ],
@@ -173,7 +173,7 @@ export const TIPS: Record<CVType, CVTypeContent> = {
         ],
         donts: [
           "Don't write 'designed beautiful logos'. Show in portfolio.",
-          "Avoid listing every tool used per project — boring and obvious.",
+          "Avoid listing every tool used per project: boring and obvious.",
           "Don't claim concept ownership for collaborative work.",
         ],
       },
@@ -190,7 +190,7 @@ export const TIPS: Record<CVType, CVTypeContent> = {
       },
       education: {
         dos: [
-          "Design school name carries weight — list it prominently.",
+          "Design school name carries weight: list it prominently.",
           "Mention thesis or capstone if it's portfolio-worthy.",
           "Include exchange or workshop programs if from notable schools.",
         ],
@@ -213,7 +213,7 @@ export const TIPS: Record<CVType, CVTypeContent> = {
           "Mention scale or scope: '15-person cross-functional team', '$30M product line'.",
         ],
         donts: [
-          "Don't say 'I love building products' — table stakes.",
+          "Don't say 'I love building products': table stakes.",
           "Avoid 'customer-obsessed' unless you can prove it.",
           "Skip jargon like 'cross-functional synergy'.",
         ],
@@ -227,8 +227,8 @@ export const TIPS: Record<CVType, CVTypeContent> = {
         ],
         donts: [
           "Don't list every initiative. Pick the 3-4 that moved a number.",
-          "Avoid 'managed roadmap' — describe what you decided.",
-          "Skip 'wrote PRDs' — assumed.",
+          "Avoid 'managed roadmap': describe what you decided.",
+          "Skip 'wrote PRDs': assumed.",
           "Don't claim credit for work you only attended meetings for.",
         ],
       },
@@ -246,7 +246,7 @@ export const TIPS: Record<CVType, CVTypeContent> = {
       },
       education: {
         dos: [
-          "MBA, technical degree, or design degree — list normally.",
+          "MBA, technical degree, or design degree: list normally.",
           "Mention relevant prior roles inline if education is non-traditional.",
         ],
         donts: [
@@ -268,8 +268,8 @@ export const TIPS: Record<CVType, CVTypeContent> = {
           "Name tools or channels you've mastered: 'HubSpot, Webflow, paid social, SEO.'",
         ],
         donts: [
-          "Avoid 'storyteller', 'brand evangelist' — empty.",
-          "Don't say 'data-driven' — everyone claims this.",
+          "Avoid 'storyteller', 'brand evangelist': empty.",
+          "Don't say 'data-driven': everyone claims this.",
           "Skip 'passionate about marketing'.",
         ],
       },
@@ -278,11 +278,11 @@ export const TIPS: Record<CVType, CVTypeContent> = {
           "Open with channel + result: 'Scaled paid LinkedIn from $5k to $50k/month at sub-$60 CAC.'",
           "Quantify: leads, MQLs, conversion rate, CAC, LTV, traffic, ARR contribution.",
           "Show campaign-level thinking: brief, hypothesis, execution, result.",
-          "Mention named channels and platforms specifically — 'Google Ads', 'Meta', 'Klaviyo', 'Substack'.",
+          "Mention named channels and platforms specifically: 'Google Ads', 'Meta', 'Klaviyo', 'Substack'.",
         ],
         donts: [
           "Don't say 'ran campaigns' without numbers.",
-          "Avoid 'improved engagement' — meaningless without metric.",
+          "Avoid 'improved engagement': meaningless without metric.",
           "Don't list everything you touched. Pick the work that moved real business numbers.",
         ],
       },
@@ -298,7 +298,7 @@ export const TIPS: Record<CVType, CVTypeContent> = {
       },
       education: {
         dos: [
-          "Marketing, business, communication, English — list normally.",
+          "Marketing, business, communication, English: list normally.",
           "Include relevant certifications: HubSpot, Google Ads, Meta Blueprint.",
         ],
         donts: [
@@ -319,7 +319,7 @@ export const TIPS: Record<CVType, CVTypeContent> = {
           "Mention deal size and sales cycle.",
         ],
         donts: [
-          "Don't say 'hungry hunter' — cliché.",
+          "Don't say 'hungry hunter': cliché.",
           "Avoid 'people person'.",
           "Skip 'love building relationships'.",
         ],
@@ -345,7 +345,7 @@ export const TIPS: Record<CVType, CVTypeContent> = {
         ],
         donts: [
           "Don't list 'negotiation' or 'communication'.",
-          "Skip CRM as a skill — assumed.",
+          "Skip CRM as a skill: assumed.",
         ],
       },
       education: {
@@ -371,9 +371,9 @@ export const TIPS: Record<CVType, CVTypeContent> = {
           "Show direction: 'Interested in distributed systems and developer tools.'",
         ],
         donts: [
-          "Avoid 'recent graduate eager to learn' — implied.",
+          "Avoid 'recent graduate eager to learn': implied.",
           "Don't say 'hard-working' or 'quick learner'.",
-          "Skip 'looking for opportunities' — the CV makes that clear.",
+          "Skip 'looking for opportunities': the CV makes that clear.",
         ],
       },
       experience: {
@@ -385,7 +385,7 @@ export const TIPS: Record<CVType, CVTypeContent> = {
         ],
         donts: [
           "Don't pad with retail or unrelated jobs unless leadership/duration is notable.",
-          "Avoid 'gained experience in...' — describe what you did.",
+          "Avoid 'gained experience in...': describe what you did.",
           "Don't list every course assignment.",
         ],
       },
@@ -478,7 +478,7 @@ export const TIPS: Record<CVType, CVTypeContent> = {
           "Show specific wins: 'Took company from 5 to 40 people as second hire.'",
         ],
         donts: [
-          "Avoid 'wears many hats' — generic.",
+          "Avoid 'wears many hats': generic.",
           "Don't say 'jack of all trades'.",
           "Skip 'adaptable' or 'versatile'.",
         ],
@@ -525,7 +525,7 @@ export const FAQS: FAQ[] = [
   {
     question: "How long should my CV be?",
     answer:
-      "One page if you have under 8 years of experience. Two pages for senior or specialized roles. Three+ pages only for academic CVs with publication lists. Recruiters spend 6-8 seconds on the first scan — density matters more than coverage.",
+      "One page if you have under 8 years of experience. Two pages for senior or specialized roles. Three+ pages only for academic CVs with publication lists. Recruiters spend 6-8 seconds on the first scan: density matters more than coverage.",
   },
   {
     question: "Should I use 'I' or write in third person?",
@@ -540,12 +540,12 @@ export const FAQS: FAQ[] = [
   {
     question: "Should I include a photo?",
     answer:
-      "Depends on region. India, Germany, France, Japan: often expected. US, UK, Canada, Australia: avoid — anti-discrimination practice favors text-only. When in doubt, leave it off.",
+      "Depends on region. India, Germany, France, Japan: often expected. US, UK, Canada, Australia: avoid it, since anti-discrimination practice favors text-only. When in doubt, leave it off.",
   },
   {
     question: "How do I handle employment gaps?",
     answer:
-      "Don't hide them. Briefly note what you did: 'Career break for caregiving', 'Sabbatical — international travel', 'Independent study and personal projects'. Honesty beats unexplained gaps that look like you're hiding firings.",
+      "Don't hide them. Briefly note what you did: 'Career break for caregiving', 'Sabbatical: international travel', 'Independent study and personal projects'. Honesty beats unexplained gaps that look like you're hiding firings.",
   },
   {
     question: "What about hobbies and interests?",
@@ -565,6 +565,6 @@ export const FAQS: FAQ[] = [
   {
     question: "Should I include references?",
     answer:
-      "No. Don't write 'References available upon request' either — it's assumed. Save the space.",
+      "No. Don't write 'References available upon request' either: it's assumed. Save the space.",
   },
 ];

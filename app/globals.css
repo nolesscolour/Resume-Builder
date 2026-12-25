@@ -12,11 +12,9 @@
   --color-hairline: #e3ddcb;
   --color-hairline-strong: #cdc6b1;
 
-  --font-display: var(--font-display);
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-mono);
-  --font-doc: var(--font-doc);
-  --font-baskerville: var(--font-baskerville-src), "Libre Baskerville", Baskerville, Georgia, serif;
+  --font-display: var(--font-display-src), Georgia, serif;
+  --font-sans: var(--font-sans-src), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono-src), ui-monospace, monospace;
 
   --radius-sm: 3px;
   --radius-md: 4px;

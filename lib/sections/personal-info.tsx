@@ -1,8 +1,7 @@
 "use client";
 
 import type { UseFormReturn } from "react-hook-form";
-import { HEADER_SPACING_FACTOR, type CVData, type HeaderSpacing } from "@/lib/schema";
-import type { ScreenTheme } from "./types";
+import type { CVData, HeaderSpacing } from "@/lib/schema";
 import { FieldRow } from "./field-row";
 
 // Personal info is special — it lives at the root, not in sections[].
@@ -28,7 +27,7 @@ export function PersonalInfoForm({ form }: { form: UseFormReturn<CVData> }) {
           className={inputClass}
         />
       </FieldRow>
-      <FieldRow label="Phone" required tip="Include country code (+91 for India, +1 for US). Use the number you actually answer — recruiters call.">
+      <FieldRow label="Phone" required tip="Include country code (+91 for India, +1 for US). Use the number you actually answer. Recruiters call.">
         <input
           type="tel"
           {...form.register("personalInfo.phone")}
@@ -44,7 +43,7 @@ export function PersonalInfoForm({ form }: { form: UseFormReturn<CVData> }) {
           className={inputClass}
         />
       </FieldRow>
-      <FieldRow label="LinkedIn" tip="Custom URL preferred — 'linkedin.com/in/janedoe' not the default string of numbers. Make sure your profile matches your CV.">
+      <FieldRow label="LinkedIn" tip="Custom URL preferred: 'linkedin.com/in/janedoe', not the default string of numbers. Make sure your profile matches your CV.">
         <input
           type="url"
           {...form.register("personalInfo.linkedin")}
@@ -52,7 +51,7 @@ export function PersonalInfoForm({ form }: { form: UseFormReturn<CVData> }) {
           className={inputClass}
         />
       </FieldRow>
-      <FieldRow label="GitHub" tip="Include only if your GitHub shows real work — pinned repos, recent commits. An empty profile is worse than no link.">
+      <FieldRow label="GitHub" tip="Include only if your GitHub shows real work: pinned repos, recent commits. An empty profile is worse than no link.">
         <input
           type="url"
           {...form.register("personalInfo.github")}
@@ -129,44 +128,3 @@ function HeaderSpacingPicker({ form }: { form: UseFormReturn<CVData> }) {
 
 const inputClass =
   "w-full bg-transparent border-0 text-[14px] text-ink py-3.5 pr-4 outline-none placeholder:text-ink-faint";
-
-// Header renderer (sits above sections in the document)
-export function PersonalInfoScreen({
-  data,
-  theme,
-  spacing = "normal",
-}: {
-  data: CVData["personalInfo"];
-  theme: ScreenTheme;
-  spacing?: HeaderSpacing;
-}) {
-  const nameGap = theme.nameGapPx * (HEADER_SPACING_FACTOR[spacing] ?? 1);
-  const items = [
-    data.email,
-    data.phone,
-    data.location,
-    data.linkedin,
-    data.github,
-    data.website,
-  ].filter(Boolean);
-
-  return (
-    <header className={theme.headerClass}>
-      <div className={theme.nameClass} style={{ marginBottom: nameGap }}>
-        {data.fullName || "Your Name"}
-      </div>
-      {items.length > 0 && (
-        <div className={theme.contactRowClass}>
-          {items.map((item, i) => (
-            <span key={i}>
-              {item}
-              {i < items.length - 1 && theme.contactSeparator && (
-                <span className="text-neutral-500">{theme.contactSeparator}</span>
-              )}
-            </span>
-          ))}
-        </div>
-      )}
-    </header>
-  );
-}

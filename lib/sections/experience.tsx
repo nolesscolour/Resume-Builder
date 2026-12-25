@@ -1,5 +1,6 @@
 "use client";
 
+import { uid } from "@/lib/uid";
 import { useEffect, useRef, useState } from "react";
 import { useFieldArray } from "react-hook-form";
 import { Plus, Trash2, GripVertical, ChevronDown } from "lucide-react";
@@ -19,7 +20,7 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import type { SectionEntry, SectionFormProps, SectionScreenProps } from "./types";
+import type { SectionEntry, SectionFormProps } from "./types";
 import { FieldRow, FieldTip } from "./field-row";
 import type { SectionByType } from "@/lib/schema";
 
@@ -27,7 +28,7 @@ type ExperienceSection = SectionByType<"experience">;
 
 function makeEmptyJob() {
   return {
-    id: crypto.randomUUID(),
+    id: uid(),
     company: "",
     role: "",
     location: "",
@@ -202,9 +203,10 @@ function JobCard({
 
   const company = form.watch(`sections.${sectionIndex}.data.items.${jobIndex}.company` as const);
   const role = form.watch(`sections.${sectionIndex}.data.items.${jobIndex}.role` as const);
+  const isCurrent = form.watch(`sections.${sectionIndex}.data.items.${jobIndex}.current` as const);
 
   const summaryTitle =
-    [company, role].filter((s) => s && s.trim()).join(" — ") || `Job #${jobIndex + 1}`;
+    [company, role].filter((s) => s && s.trim()).join(" · ") || `Job #${jobIndex + 1}`;
 
   return (
     <div className="border border-hairline rounded-md bg-paper overflow-hidden">
@@ -267,7 +269,7 @@ function JobCard({
               className={inputClass}
             />
           </FieldRow>
-          <FieldRow label="Location" tip="City and country, or 'Remote'. Skip street addresses. If you worked remote for a company in another city, write 'Remote' — not the company's HQ city.">
+          <FieldRow label="Location" tip="City and country, or 'Remote'. Skip street addresses. If you worked remote for a company in another city, write 'Remote', not the company's HQ city.">
             <input
               {...form.register(`sections.${sectionIndex}.data.items.${jobIndex}.location`)}
               placeholder="Remote"
@@ -288,16 +290,28 @@ function JobCard({
             </div>
             <div className="grid grid-cols-[60px_1fr_44px] items-center border-l border-hairline focus-within:bg-ivory-warm transition-colors">
               <label className="text-[13px] text-ink-soft px-3 py-3.5 font-medium">End</label>
-              <input
-                {...form.register(`sections.${sectionIndex}.data.items.${jobIndex}.endDate`)}
-                placeholder="Present"
-                className={inputClass}
-              />
+              {isCurrent ? (
+                <span className="text-[14px] text-ink-mid py-3.5 pr-4">Present</span>
+              ) : (
+                <input
+                  {...form.register(`sections.${sectionIndex}.data.items.${jobIndex}.endDate`)}
+                  placeholder="MM/YYYY"
+                  className={inputClass}
+                />
+              )}
               <div className="border-l border-hairline h-full flex items-center justify-center">
-                <FieldTip text="Use MM/YYYY, or 'Present' if you're still in this role. Don't leave blank — recruiters notice gaps and ambiguous dates." />
+                <FieldTip text="Use MM/YYYY. If you still work here, tick 'I currently work here' and the CV will say Present. Avoid blank end dates: recruiters read them as gaps." />
               </div>
             </div>
           </div>
+          <label className="flex items-center gap-2.5 px-4 py-3 border-b border-hairline cursor-pointer text-[13px] text-ink-soft has-[:checked]:text-ink focus-within:bg-ivory-warm transition-colors">
+            <input
+              type="checkbox"
+              {...form.register(`sections.${sectionIndex}.data.items.${jobIndex}.current`)}
+              className="accent-ink w-3.5 h-3.5"
+            />
+            I currently work here
+          </label>
 
           <div className="p-4">
             <div className="flex justify-between items-center mb-2">
@@ -305,11 +319,11 @@ function JobCard({
                 <span className="font-mono text-[10.5px] tracking-wider uppercase text-ink-mid">
                   Bullet points
                 </span>
-                <FieldTip text="Start each bullet with a strong past-tense verb — 'Led', 'Built', 'Shipped', 'Reduced'. Quantify impact whenever possible: '40% faster', '$2M saved', '3-person team'. Skip 'responsible for' and 'helped with' — they signal absence of agency. One line per bullet, 3-6 bullets per role." />
+                <FieldTip text="Start each bullet with a strong past-tense verb: 'Led', 'Built', 'Shipped', 'Reduced'. Quantify impact whenever possible: '40% faster', '$2M saved', '3-person team'. Skip 'responsible for' and 'helped with': they signal absence of agency. One line per bullet, 3-6 bullets per role." />
               </div>
               <button
                 type="button"
-                onClick={() => appendBullet({ id: crypto.randomUUID(), text: "" })}
+                onClick={() => appendBullet({ id: uid(), text: "" })}
                 className="text-[11.5px] text-ink-soft hover:text-ink"
               >
                 + Add bullet
@@ -351,55 +365,11 @@ function JobCard({
 const inputClass =
   "w-full bg-transparent border-0 text-[14px] text-ink py-3.5 pr-4 outline-none placeholder:text-ink-faint";
 
-function ExperienceScreen({ section, theme }: SectionScreenProps<ExperienceSection>) {
-  const items = section.data.items.filter(
-    (i) => i.company.trim() || i.role.trim() || i.bullets.some((b) => b.text.trim())
-  );
-  if (items.length === 0) return null;
-
-  return (
-    <section className={theme.sectionClass}>
-      <h2 className={theme.sectionTitleClass}>Work Experience</h2>
-      {items.map((job) => {
-        const validBullets = job.bullets.filter((b) => b.text.trim());
-        const dateRange = formatDateRange(job.startDate, job.endDate, job.current);
-        return (
-          <div key={job.id} className="mb-2.5">
-            <div className={theme.itemHeaderClass}>
-              <span className={theme.itemTitleClass}>{job.company || "Company"}</span>
-              {dateRange && <span className={theme.itemDateClass}>{dateRange}</span>}
-            </div>
-            {job.role && <div className={theme.itemSubtitleClass}>{job.role}</div>}
-            {validBullets.length > 0 && (
-              <ul className={theme.bulletListClass}>
-                {validBullets.map((b) => (
-                  <li key={b.id} className={theme.bulletItemClass}>
-                    {b.text}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        );
-      })}
-    </section>
-  );
-}
-
-function formatDateRange(start: string, end: string, current: boolean): string {
-  const endLabel = current ? "Present" : end;
-  if (!start && !endLabel) return "";
-  if (!start) return endLabel;
-  if (!endLabel) return start;
-  return `${start} — ${endLabel}`;
-}
-
 export const experienceEntry: SectionEntry<ExperienceSection> = {
   type: "experience",
   label: "Experience",
   description: "Work history with bullet points.",
   formComponent: ExperienceForm,
-  screenComponent: ExperienceScreen as never,
   isEmpty: (s) =>
     s.data.items.every(
       (i) => !i.company.trim() && !i.role.trim() && !i.bullets.some((b) => b.text.trim())

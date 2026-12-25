@@ -1,3 +1,4 @@
+import { uid } from "@/lib/uid";
 import { z } from "zod";
 
 // ============================================================
@@ -29,12 +30,12 @@ export const personalInfoSchema = z.object({
 });
 
 export const bulletSchema = z.object({
-  id: z.string().default(() => crypto.randomUUID()),
+  id: z.string().default(() => uid()),
   text: z.string().default(""),
 });
 
 export const experienceSchema = z.object({
-  id: z.string().default(() => crypto.randomUUID()),
+  id: z.string().default(() => uid()),
   company: z.string().trim().default(""),
   role: z.string().trim().default(""),
   location: z.string().trim().default(""),
@@ -45,7 +46,7 @@ export const experienceSchema = z.object({
 });
 
 export const educationSchema = z.object({
-  id: z.string().default(() => crypto.randomUUID()),
+  id: z.string().default(() => uid()),
   school: z.string().trim().default(""),
   degree: z.string().trim().default(""),
   field: z.string().trim().default(""),
@@ -56,13 +57,13 @@ export const educationSchema = z.object({
 });
 
 export const skillGroupSchema = z.object({
-  id: z.string().default(() => crypto.randomUUID()),
+  id: z.string().default(() => uid()),
   label: z.string().trim().default(""),
   items: z.array(z.string()).default([]),
 });
 
 export const projectSchema = z.object({
-  id: z.string().default(() => crypto.randomUUID()),
+  id: z.string().default(() => uid()),
   name: z.string().trim().default(""),
   link: optionalUrl,
   description: z.string().default(""),
@@ -70,7 +71,7 @@ export const projectSchema = z.object({
 });
 
 export const certificationSchema = z.object({
-  id: z.string().default(() => crypto.randomUUID()),
+  id: z.string().default(() => uid()),
   name: z.string().trim().default(""),
   issuer: z.string().trim().default(""),
   date: dateString.default(""),
@@ -139,6 +140,9 @@ export type ThemeId = (typeof THEMES)[number];
 
 export const themeSchema = z.enum(THEMES).default("harvard");
 
+export const PAPER_SIZE_IDS = ["a4", "letter"] as const;
+export type PaperSize = (typeof PAPER_SIZE_IDS)[number];
+
 // Gap between the name and the contact line, as a multiple of each theme's
 // own gap. Only the gap scales; the name's line height stays at the font's
 // correct value so descenders can't collide at any setting.
@@ -159,6 +163,8 @@ export const cvSchema = z.object({
   theme: themeSchema,
   // Defaulted so saves from before this field existed still load.
   headerSpacing: z.enum(HEADER_SPACINGS).default("normal"),
+  // A4 by default: most users outside the US and Canada need it.
+  paperSize: z.enum(PAPER_SIZE_IDS).default("a4"),
   personalInfo: personalInfoSchema,
   sections: z.array(sectionSchema).default([]),
 });

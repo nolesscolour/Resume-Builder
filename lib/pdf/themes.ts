@@ -1,16 +1,9 @@
 import { Font, type Styles } from "@react-pdf/renderer";
-import type { ThemeId } from "@/lib/schema";
+import type { PaperSize, ThemeId } from "@/lib/schema";
 
 type Style = Styles[string];
 
 // Register fonts once at module load
-Font.register({
-  family: "InstrumentSerif",
-  fonts: [
-    { src: "/fonts/InstrumentSerif-Regular.ttf" },
-    { src: "/fonts/InstrumentSerif-Italic.ttf", fontStyle: "italic" },
-  ],
-});
 
 Font.register({
   family: "Inter",
@@ -30,17 +23,21 @@ Font.register({
   ],
 });
 
+// Static weights. react-pdf can't pick weights out of a variable font, so the
+// old single SourceSerif4.ttf rendered every weight as regular.
 Font.register({
   family: "SourceSerif",
   fonts: [
-    { src: "/fonts/SourceSerif4.ttf", fontWeight: 400 },
-    { src: "/fonts/SourceSerif4.ttf", fontWeight: 500 },
-    { src: "/fonts/SourceSerif4.ttf", fontWeight: 600 },
-    { src: "/fonts/SourceSerif4.ttf", fontWeight: 700 },
-    { src: "/fonts/SourceSerif4.ttf", fontWeight: 800 },
-    { src: "/fonts/SourceSerif4-Italic.ttf", fontStyle: "italic" },
+    { src: "/fonts/SourceSerif4-Regular.ttf", fontWeight: 400 },
+    { src: "/fonts/SourceSerif4-Italic.ttf", fontWeight: 400, fontStyle: "italic" },
+    { src: "/fonts/SourceSerif4-SemiBold.ttf", fontWeight: 600 },
+    { src: "/fonts/SourceSerif4-Bold.ttf", fontWeight: 700 },
+    { src: "/fonts/SourceSerif4-BoldItalic.ttf", fontWeight: 700, fontStyle: "italic" },
   ],
 });
+
+// CVs read badly with words split across lines. Turn hyphenation off.
+Font.registerHyphenationCallback((word) => [word]);
 
 Font.register({
   family: "LibreCaslon",
@@ -107,7 +104,6 @@ export const HARVARD: PdfTheme = {
     paddingHorizontal: PAGE_PADDING_NORMAL,
     fontFamily: "SourceSerif",
     fontSize: 11,
-    fontWeight: 900,
     color: INK,
     lineHeight: 1.5,
   },
@@ -155,15 +151,15 @@ export const HARVARD: PdfTheme = {
     justifyContent: "space-between",
     alignItems: "baseline",
   },
-  itemTitleStyle: { fontWeight: 800, fontSize: 12 },
+  itemTitleStyle: { fontWeight: 700, fontSize: 12 },
   itemDateStyle: { fontSize: 10, color: INK_SOFT },
   itemSubtitleStyle: { fontSize: 10, marginBottom: 1, fontStyle: "italic", fontWeight: 400, color: INK_SOFT },
   bulletListStyle: { marginTop: 1, marginLeft: 14 },
   bulletItemStyle: { flexDirection: "row", marginBottom: 0 },
   bulletDotStyle: { width: 10, fontSize: 10 },
-  bulletTextStyle: { flex: 1, fontSize: 10, fontWeight: 500 },
-  bodyStyle: { fontSize: 11, fontWeight: 500 },
-  mutedStyle: { fontSize: 10, color: INK_SOFT, fontWeight: 500 },
+  bulletTextStyle: { flex: 1, fontSize: 10 },
+  bodyStyle: { fontSize: 11 },
+  mutedStyle: { fontSize: 10, color: INK_SOFT },
 };
 
 export const FAANG: PdfTheme = {
@@ -373,9 +369,12 @@ export function getPdfTheme(id: PdfThemeId): PdfTheme {
   return PDF_THEMES[id] ?? HARVARD;
 }
 
-export type PaperSize = "letter" | "a4";
+export type { PaperSize } from "@/lib/schema";
 
-export const PAPER_SIZES: Record<PaperSize, { label: string; pdfSize: "LETTER" | "A4" }> = {
-  letter: { label: "Letter", pdfSize: "LETTER" },
-  a4: { label: "A4", pdfSize: "A4" },
+export const PAPER_SIZES: Record<
+  PaperSize,
+  { label: string; pdfSize: "LETTER" | "A4"; widthPt: number; heightPt: number }
+> = {
+  letter: { label: "Letter", pdfSize: "LETTER", widthPt: 612, heightPt: 792 },
+  a4: { label: "A4", pdfSize: "A4", widthPt: 595.28, heightPt: 841.89 },
 };

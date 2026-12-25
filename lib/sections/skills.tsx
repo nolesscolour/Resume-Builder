@@ -1,5 +1,6 @@
 "use client";
 
+import { uid } from "@/lib/uid";
 import { useEffect, useRef, useState } from "react";
 import { useFieldArray } from "react-hook-form";
 import { Plus, Trash2, GripVertical, X, ChevronDown } from "lucide-react";
@@ -19,7 +20,7 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import type { SectionEntry, SectionFormProps, SectionScreenProps } from "./types";
+import type { SectionEntry, SectionFormProps } from "./types";
 import { FieldTip } from "./field-row";
 import type { SectionByType } from "@/lib/schema";
 
@@ -27,7 +28,7 @@ type SkillsSection = SectionByType<"skills">;
 
 function makeEmptyGroup() {
   return {
-    id: crypto.randomUUID(),
+    id: uid(),
     label: "",
     items: [],
   };
@@ -268,7 +269,7 @@ function SkillGroupCard({
               className="w-full bg-transparent border-0 text-[14px] text-ink py-3.5 pr-4 outline-none placeholder:text-ink-faint"
             />
             <div className="border-l border-hairline h-full flex items-center justify-center">
-              <FieldTip text="Name the category (Languages, Frameworks, Tools, Cloud, Design), then list specific recognizable skills — 'React', 'TypeScript', 'Figma' — not generic descriptors. Match ATS keywords from the target job. 6 to 10 items per group, 2-3 groups total." />
+              <FieldTip text="Name the category (Languages, Frameworks, Tools, Cloud, Design), then list specific recognizable skills ('React', 'TypeScript', 'Figma'), not generic descriptors. Match ATS keywords from the target job. 6 to 10 items per group, 2-3 groups total." />
             </div>
           </div>
 
@@ -306,30 +307,10 @@ function SkillGroupCard({
   );
 }
 
-function SkillsScreen({ section, theme }: SectionScreenProps<SkillsSection>) {
-  const groups = section.data.groups.filter((g) => g.items.length > 0);
-  if (groups.length === 0) return null;
-
-  return (
-    <section className={theme.sectionClass}>
-      <h2 className={theme.sectionTitleClass}>Skills</h2>
-      <div className={theme.bodyClass}>
-        {groups.map((g) => (
-          <div key={g.id} className="mb-0.5">
-            {g.label && <strong className="font-semibold">{g.label}: </strong>}
-            {g.items.join(", ")}
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-}
-
 export const skillsEntry: SectionEntry<SkillsSection> = {
   type: "skills",
   label: "Skills",
   description: "Grouped lists of skills.",
   formComponent: SkillsForm,
-  screenComponent: SkillsScreen as never,
   isEmpty: (s) => s.data.groups.every((g) => g.items.length === 0 && !g.label.trim()),
 };

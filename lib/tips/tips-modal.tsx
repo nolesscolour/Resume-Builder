@@ -31,14 +31,14 @@ export function TipsModalTrigger() {
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 bg-ink/40 backdrop-blur-sm z-50" />
         <Dialog.Content className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-panel border border-hairline rounded-md w-[calc(100vw-2rem)] max-w-[900px] h-[calc(100vh-4rem)] max-h-[720px] z-50 shadow-[0_24px_60px_-20px_rgba(58,52,30,0.35)] flex flex-col overflow-hidden">
-          <TipsContent onClose={() => setOpen(false)} />
+          <TipsContent />
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
   );
 }
 
-function TipsContent({ onClose }: { onClose: () => void }) {
+function TipsContent() {
   const [cvType, setCvType] = useState<CVType>("engineer");
   const [tab, setTab] = useState<CVSection>("summary");
 
@@ -106,7 +106,7 @@ function TipsContent({ onClose }: { onClose: () => void }) {
           {/* FAQ — always visible below the active tab content */}
           <div className="mt-10 pt-6 border-t border-hairline">
             <h3 className="font-mono text-[11px] tracking-[0.08em] uppercase text-ink-mid mb-3">
-              / FAQ — Writing style
+              / FAQ · Writing style
             </h3>
             <div className="space-y-2">
               {FAQS.map((faq, i) => (
@@ -169,7 +169,7 @@ function DosDontsTable({ block }: { block: { dos: string[]; donts: string[] } })
         <div className="flex items-center gap-1.5 px-4 py-2.5 border-b border-hairline bg-red-50/50">
           <Ban className="w-3.5 h-3.5 text-red-700" />
           <span className="font-mono text-[10.5px] uppercase tracking-wider text-red-800 font-semibold">
-            Don't
+            Don&apos;t
           </span>
         </div>
         <ul className="p-4 space-y-2.5">

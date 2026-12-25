@@ -5,17 +5,16 @@ import * as Tabs from "@radix-ui/react-tabs";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Download, Eye, X } from "lucide-react";
 import { useCVForm } from "@/lib/store";
-import { THEMES, type ThemeId } from "@/lib/schema";
-import { getScreenTheme } from "@/lib/renderers/screen/themes";
+import { THEMES, PAPER_SIZE_IDS, type ThemeId, type PaperSize } from "@/lib/schema";
 import { summaryEntry } from "@/lib/sections/summary";
-import { PersonalInfoForm, PersonalInfoScreen } from "@/lib/sections/personal-info";
+import { PersonalInfoForm } from "@/lib/sections/personal-info";
 import { experienceEntry } from "@/lib/sections/experience";
 import { educationEntry } from "@/lib/sections/education";
 import { skillsEntry } from "@/lib/sections/skills";
 import { getTabStatuses, canExport, type TabId, type TabState } from "@/lib/sections/completion";
 import { exportCVAsPdf } from "@/lib/pdf/export";
-import type { PaperSize } from "@/lib/pdf/themes";
-import { PaginatedPreview } from "@/lib/renderers/screen/paginated-preview";
+import { getPdfTheme, PAPER_SIZES } from "@/lib/pdf/themes";
+import { PdfPreview } from "@/lib/pdf/preview";
 import { TipsModalTrigger } from "@/lib/tips/tips-modal";
 
 function lineColor(state: TabState): string {
@@ -37,7 +36,7 @@ type ThemeSwitcherProps = {
 
 function ThemeSwitcher({ current, onSelect }: ThemeSwitcherProps) {
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-1.5 flex-wrap">
       <span className="font-mono text-[10.5px] tracking-wider uppercase text-ink-mid mr-1">
         Theme
       </span>
@@ -46,15 +45,14 @@ function ThemeSwitcher({ current, onSelect }: ThemeSwitcherProps) {
           key={t}
           type="button"
           onClick={() => onSelect(t)}
-          className={`w-7 h-7 border rounded-sm text-[11px] font-mono uppercase flex items-center justify-center transition-colors ${
+          className={`px-2 h-7 border rounded-sm text-[11.5px] flex items-center justify-center transition-colors ${
             current === t
               ? "border-ink bg-ivory-warm text-ink"
               : "border-dashed border-hairline-strong text-ink-mid hover:text-ink hover:border-ink-mid"
           }`}
-          aria-label={t}
-          title={t.charAt(0).toUpperCase() + t.slice(1)}
+          aria-pressed={current === t}
         >
-          {t.charAt(0).toUpperCase()}
+          {getPdfTheme(t).label}
         </button>
       ))}
     </div>
@@ -66,13 +64,17 @@ export default function CVBuilderPage() {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<TabId>("personal");
-  const [paperSize, setPaperSize] = useState<PaperSize>("letter");
+  const [pageCount, setPageCount] = useState(0);
   const [isExporting, setIsExporting] = useState(false);
 
   if (!isMounted) return null;
 
   const data = form.watch();
-  const theme = getScreenTheme(data.theme);
+  const themeLabel = getPdfTheme(data.theme).label;
+  const paperSize = data.paperSize;
+  const previewLabel = `${themeLabel} · ${PAPER_SIZES[paperSize].label}${
+    pageCount > 0 ? ` · ${pageCount} ${pageCount === 1 ? "page" : "pages"}` : ""
+  }`;
 
   const summarySectionIndex = data.sections.findIndex((s) => s.type === "summary");
   const summarySection =
@@ -99,13 +101,9 @@ export default function CVBuilderPage() {
       : null;
 
   const SummaryForm = summaryEntry.formComponent;
-  const SummaryScreen = summaryEntry.screenComponent;
   const ExperienceForm = experienceEntry.formComponent;
-  const ExperienceScreen = experienceEntry.screenComponent;
   const EducationForm = educationEntry.formComponent;
-  const EducationScreen = educationEntry.screenComponent;
   const SkillsForm = skillsEntry.formComponent;
-  const SkillsScreen = skillsEntry.screenComponent;
 
   const tabStatuses = getTabStatuses(data);
   const exportState = canExport(data);
@@ -113,21 +111,18 @@ export default function CVBuilderPage() {
   const setTheme = (t: ThemeId) =>
     form.setValue("theme", t, { shouldDirty: true });
 
-  const PreviewDocument = (
-    <div className={theme.pageClass}>
-      <PersonalInfoScreen data={data.personalInfo} theme={theme} spacing={data.headerSpacing} />
-      {summarySection && <SummaryScreen section={summarySection} theme={theme} />}
-      {experienceSection && <ExperienceScreen section={experienceSection} theme={theme} />}
-      {educationSection && <EducationScreen section={educationSection} theme={theme} />}
-      {skillsSection && <SkillsScreen section={skillsSection} theme={theme} />}
-    </div>
+  const setPaperSize = (p: PaperSize) =>
+    form.setValue("paperSize", p, { shouldDirty: true });
+
+  const Preview = (
+    <PdfPreview data={data} paperSize={paperSize} onPageCount={setPageCount} />
   );
 
   async function handleExport() {
     if (!exportState.ok || isExporting) return;
     setIsExporting(true);
     try {
-      await exportCVAsPdf(data, data.theme, paperSize);
+      await exportCVAsPdf(data);
     } catch (err) {
       console.error("PDF export failed", err);
       alert("Something went wrong exporting your CV. Please try again.");
@@ -153,7 +148,7 @@ export default function CVBuilderPage() {
       <span className="font-mono text-[10.5px] tracking-wider uppercase text-ink-mid mr-0.5">
         Paper
       </span>
-      {(["letter", "a4"] as const).map((p) => (
+      {PAPER_SIZE_IDS.map((p) => (
         <button
           key={p}
           type="button"
@@ -192,16 +187,14 @@ export default function CVBuilderPage() {
                 / Live preview
               </span>
               <span className="font-mono text-[11px] text-ink-faint mt-0.5">
-                {theme.label} · Letter
+                {previewLabel}
               </span>
             </div>
             <ThemeSwitcher current={data.theme} onSelect={setTheme} />
           </div>
 
           <div className="flex-1 min-h-0 overflow-y-auto px-10 pb-10 no-scrollbar">
-            <PaginatedPreview paperSize={paperSize}>
-              {PreviewDocument}
-            </PaginatedPreview>
+            {Preview}
           </div>
         </section>
 
@@ -314,7 +307,7 @@ export default function CVBuilderPage() {
       <Dialog.Root open={previewOpen} onOpenChange={setPreviewOpen}>
         <Dialog.Portal>
           <Dialog.Overlay className="lg:hidden fixed inset-0 bg-ink/40 backdrop-blur-sm z-50" />
-          <Dialog.Content className="lg:hidden fixed inset-0 z-50 bg-ground flex flex-col">
+          <Dialog.Content className="lg:hidden fixed inset-0 z-50 bg-ivory flex flex-col">
             <Dialog.Title className="sr-only">CV preview</Dialog.Title>
             <Dialog.Description className="sr-only">
               Preview of your CV as it will appear when exported
@@ -325,7 +318,7 @@ export default function CVBuilderPage() {
                   / Live preview
                 </span>
                 <span className="font-mono text-[10px] text-ink-faint mt-0.5">
-                  {theme.label} · Letter
+                  {previewLabel}
                 </span>
               </div>
               <Dialog.Close asChild>
@@ -340,9 +333,7 @@ export default function CVBuilderPage() {
             </div>
 
             <div className="flex-1 min-h-0 overflow-y-auto p-5 pb-32 no-scrollbar">
-              <PaginatedPreview paperSize={paperSize}>
-                {PreviewDocument}
-              </PaginatedPreview>
+              {Preview}
             </div>
 
             <div className="absolute bottom-0 left-0 right-0 px-5 py-4 border-t border-hairline bg-panel flex flex-col gap-3">

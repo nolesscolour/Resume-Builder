@@ -1,3 +1,4 @@
+import { uid } from "@/lib/uid";
 import { useEffect, useRef, useState } from "react";
 import { useForm, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -8,10 +9,10 @@ const BACKUP_KEY_PREFIX = "cv-builder-backup-";
 
 function makeDefaultSections(): Section[] {
   return [
-    { id: crypto.randomUUID(), type: "summary", visible: true, data: { text: "" } },
-    { id: crypto.randomUUID(), type: "experience", visible: true, data: { items: [] } },
-    { id: crypto.randomUUID(), type: "education", visible: true, data: { items: [] } },
-    { id: crypto.randomUUID(), type: "skills", visible: true, data: { groups: [] } },
+    { id: uid(), type: "summary", visible: true, data: { text: "" } },
+    { id: uid(), type: "experience", visible: true, data: { items: [] } },
+    { id: uid(), type: "education", visible: true, data: { items: [] } },
+    { id: uid(), type: "skills", visible: true, data: { groups: [] } },
   ];
 }
 
@@ -20,6 +21,7 @@ function makeDefaultCV(): CVData {
     schemaVersion: 2,
     theme: "harvard",
     headerSpacing: "normal",
+    paperSize: "a4",
     personalInfo: {
       fullName: "",
       email: "",
