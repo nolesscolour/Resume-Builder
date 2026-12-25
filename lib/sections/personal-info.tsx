@@ -1,7 +1,7 @@
 "use client";
 
 import type { UseFormReturn } from "react-hook-form";
-import type { CVData } from "@/lib/schema";
+import { HEADER_SPACING_FACTOR, type CVData, type HeaderSpacing } from "@/lib/schema";
 import type { ScreenTheme } from "./types";
 import { FieldRow } from "./field-row";
 
@@ -10,6 +10,7 @@ import { FieldRow } from "./field-row";
 
 export function PersonalInfoForm({ form }: { form: UseFormReturn<CVData> }) {
   return (
+    <>
     <div className="border border-hairline rounded-md bg-paper overflow-hidden">
       <FieldRow label="Full name" required tip="Use your real legal or professional name as it appears on LinkedIn and your ID. Drop nicknames and middle initials unless you actually publish under them.">
         <input
@@ -68,6 +69,61 @@ export function PersonalInfoForm({ form }: { form: UseFormReturn<CVData> }) {
         />
       </FieldRow>
     </div>
+    <HeaderSpacingPicker form={form} />
+    </>
+  );
+}
+
+const SPACING_OPTIONS: { value: HeaderSpacing; label: string; hint: string }[] = [
+  {
+    value: "tight",
+    label: "Tight",
+    hint: "Pulls the contact line closer to your name. Use it for long names or when the page needs to fit.",
+  },
+  {
+    value: "normal",
+    label: "Normal",
+    hint: "The theme's own spacing. Start here.",
+  },
+  {
+    value: "airy",
+    label: "Airy",
+    hint: "More room under your name. Suits short names and sparse pages.",
+  },
+];
+
+function HeaderSpacingPicker({ form }: { form: UseFormReturn<CVData> }) {
+  return (
+    <fieldset className="mt-4 border border-hairline rounded-md bg-paper overflow-hidden">
+      <legend className="sr-only">Header spacing</legend>
+      <div className="px-4 py-3 border-b border-hairline flex items-baseline justify-between gap-3">
+        <span className="font-mono text-[10.5px] tracking-wider uppercase text-ink-mid">
+          Header spacing
+        </span>
+        <span className="text-[12px] text-ink-faint text-right">
+          Gap between your name and contact line
+        </span>
+      </div>
+      {SPACING_OPTIONS.map((o, i) => (
+        <label
+          key={o.value}
+          className={`flex items-start gap-3 px-4 py-3 cursor-pointer transition-colors hover:bg-ivory has-[:checked]:bg-ivory-warm ${
+            i < SPACING_OPTIONS.length - 1 ? "border-b border-hairline" : ""
+          }`}
+        >
+          <input
+            type="radio"
+            value={o.value}
+            {...form.register("headerSpacing")}
+            className="mt-[3px] accent-ink"
+          />
+          <span className="min-w-0">
+            <span className="block text-[13px] font-medium text-ink">{o.label}</span>
+            <span className="block text-[12px] leading-snug text-ink-mid">{o.hint}</span>
+          </span>
+        </label>
+      ))}
+    </fieldset>
   );
 }
 
@@ -78,10 +134,13 @@ const inputClass =
 export function PersonalInfoScreen({
   data,
   theme,
+  spacing = "normal",
 }: {
   data: CVData["personalInfo"];
   theme: ScreenTheme;
+  spacing?: HeaderSpacing;
 }) {
+  const nameGap = theme.nameGapPx * (HEADER_SPACING_FACTOR[spacing] ?? 1);
   const items = [
     data.email,
     data.phone,
@@ -93,7 +152,9 @@ export function PersonalInfoScreen({
 
   return (
     <header className={theme.headerClass}>
-      <div className={theme.nameClass}>{data.fullName || "Your Name"}</div>
+      <div className={theme.nameClass} style={{ marginBottom: nameGap }}>
+        {data.fullName || "Your Name"}
+      </div>
       {items.length > 0 && (
         <div className={theme.contactRowClass}>
           {items.map((item, i) => (

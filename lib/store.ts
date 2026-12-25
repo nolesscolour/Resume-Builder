@@ -19,6 +19,7 @@ function makeDefaultCV(): CVData {
   return {
     schemaVersion: 2,
     theme: "harvard",
+    headerSpacing: "normal",
     personalInfo: {
       fullName: "",
       email: "",

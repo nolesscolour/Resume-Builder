@@ -139,6 +139,17 @@ export type ThemeId = (typeof THEMES)[number];
 
 export const themeSchema = z.enum(THEMES).default("harvard");
 
+// Gap between the name and the contact line, as a multiple of each theme's
+// own gap. Only the gap scales; the name's line height stays at the font's
+// correct value so descenders can't collide at any setting.
+export const HEADER_SPACINGS = ["tight", "normal", "airy"] as const;
+export type HeaderSpacing = (typeof HEADER_SPACINGS)[number];
+export const HEADER_SPACING_FACTOR: Record<HeaderSpacing, number> = {
+  tight: 0.6,
+  normal: 1,
+  airy: 1.6,
+};
+
 // ============================================================
 // ROOT CV SCHEMA
 // ============================================================
@@ -146,6 +157,8 @@ export const themeSchema = z.enum(THEMES).default("harvard");
 export const cvSchema = z.object({
   schemaVersion: z.literal(2).default(2),
   theme: themeSchema,
+  // Defaulted so saves from before this field existed still load.
+  headerSpacing: z.enum(HEADER_SPACINGS).default("normal"),
   personalInfo: personalInfoSchema,
   sections: z.array(sectionSchema).default([]),
 });

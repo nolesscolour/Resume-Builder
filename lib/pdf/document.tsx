@@ -1,6 +1,6 @@
 import { Document, Page, View, Text } from "@react-pdf/renderer";
 import { getPdfTheme, PAPER_SIZES, type PaperSize, type PdfThemeId } from "./themes";
-import type { CVData } from "@/lib/schema";
+import { HEADER_SPACING_FACTOR, type CVData, type HeaderSpacing } from "@/lib/schema";
 
 type Props = {
   data: CVData;
@@ -23,7 +23,7 @@ export function CVPdfDocument({ data, themeId, paperSize }: Props) {
       author={data.personalInfo.fullName || undefined}
     >
       <Page size={paper.pdfSize} style={theme.pageStyle}>
-        <PersonalHeader data={data.personalInfo} theme={theme} />
+        <PersonalHeader data={data.personalInfo} theme={theme} spacing={data.headerSpacing} />
 
         {summary?.type === "summary" && summary.data.text.trim() && (
           <View style={theme.sectionStyle}>
@@ -51,10 +51,16 @@ export function CVPdfDocument({ data, themeId, paperSize }: Props) {
 function PersonalHeader({
   data,
   theme,
+  spacing,
 }: {
   data: CVData["personalInfo"];
   theme: ReturnType<typeof getPdfTheme>;
+  spacing: HeaderSpacing;
 }) {
+  const baseGap =
+    typeof theme.nameStyle.marginBottom === "number" ? theme.nameStyle.marginBottom : 6;
+  const nameGap = baseGap * (HEADER_SPACING_FACTOR[spacing] ?? 1);
+
   const items = [
     data.email,
     data.phone,
@@ -68,7 +74,7 @@ function PersonalHeader({
 
   return (
     <View style={theme.headerStyle}>
-      <Text style={theme.nameStyle}>{data.fullName || "Your Name"}</Text>
+      <Text style={[theme.nameStyle, { marginBottom: nameGap }]}>{data.fullName || "Your Name"}</Text>
       {contactLine && (
         <Text style={[theme.contactRowStyle, theme.contactItemStyle]}>{contactLine}</Text>
       )}

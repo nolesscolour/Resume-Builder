@@ -7,6 +7,8 @@ export type ScreenTheme = {
   pageClass: string;
   headerClass: string;
   nameClass: string;
+  /** Normal gap under the name in px (PDF pt x 1.333). Scaled by headerSpacing. */
+  nameGapPx: number;
   contactRowClass: string;
   contactSeparator: string;
   sectionClass: string;

@@ -115,7 +115,7 @@ export default function CVBuilderPage() {
 
   const PreviewDocument = (
     <div className={theme.pageClass}>
-      <PersonalInfoScreen data={data.personalInfo} theme={theme} />
+      <PersonalInfoScreen data={data.personalInfo} theme={theme} spacing={data.headerSpacing} />
       {summarySection && <SummaryScreen section={summarySection} theme={theme} />}
       {experienceSection && <ExperienceScreen section={experienceSection} theme={theme} />}
       {educationSection && <EducationScreen section={educationSection} theme={theme} />}
